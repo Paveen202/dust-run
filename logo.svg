@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" aria-labelledby="title desc">
+<title id="title">Dust Run</title><desc id="desc">Dust Run racing logo with metallic lettering, checkered flag, sunset, and a red sports car.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#394b91"/><stop offset=".58" stop-color="#ff9a36"/><stop offset="1" stop-color="#ffe06b"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fffdf1"/><stop offset=".52" stop-color="#c9c5bc"/><stop offset="1" stop-color="#77716b"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff42b"/><stop offset="1" stop-color="#ff7900"/></linearGradient>
+ <linearGradient id="car" x2="0" y2="1"><stop stop-color="#ff4b35"/><stop offset=".55" stop-color="#d20d16"/><stop offset="1" stop-color="#530b12"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="round"><rect x="8" y="8" width="884" height="314" rx="30"/></clipPath>
+</defs>
+<g clip-path="url(#round)">
+ <rect width="900" height="330" fill="url(#sky)"/>
+ <circle cx="455" cy="150" r="125" fill="#ffe86b" opacity=".94"/>
+ <path d="M0 245 100 180 160 229 250 166 335 244 420 190 500 240 610 176 710 242 805 181 900 228V330H0Z" fill="#b75a36"/>
+ <path d="M0 268 130 220 230 270 365 216 480 274 610 220 740 270 900 215V330H0Z" fill="#783b31"/>
+ <path d="M0 292H900V330H0Z" fill="#252630"/>
+ <path d="M450 292l-12 38h24z" fill="#ffc629"/>
+ <path d="M90 275l140-20M680 255l130 20" stroke="#f8c978" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+ <g filter="url(#shadow)" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-style="italic" text-anchor="middle" stroke-linejoin="round">
+  <path d="M60 46 824 28 790 72 850 70 796 118 856 120 805 164 100 176 138 143 57 145 111 107 42 106 92 77 35 75Z" fill="#111016" stroke="#111016" stroke-width="16"/>
+  <text x="415" y="135" font-size="112" fill="url(#metal)" stroke="#16131a" stroke-width="16" paint-order="stroke fill">DUST</text>
+  <text x="447" y="232" font-size="112" fill="url(#gold)" stroke="#16131a" stroke-width="18" paint-order="stroke fill">RUN</text>
+  <path d="M700 49h30v25h-30zM730 49h30v25h-30zM700 74h30v25h-30zM760 74h30v25h-30zM730 99h30v25h-30zM760 49h30v25h-30z" fill="#fff8df" stroke="#17131a" stroke-width="3"/>
+ </g>
+ <g transform="translate(370 250)">
+  <ellipse cx="80" cy="50" rx="120" ry="17" fill="#f7a44a" opacity=".7"/>
+  <path d="M-10 38 0 14 32 1 52-12H108L132 1 161 14 172 38 160 50H2Z" fill="url(#car)" stroke="#2a1117" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M42 0 57-9H103L120 0Z" fill="#182638" stroke="#f7b6a1" stroke-width="3"/>
+  <path d="M5 22 37 14M135 14l29 8" stroke="#ffeb9c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M15 42H45M118 42H153" stroke="#11131c" stroke-width="9" stroke-linecap="round"/>
+  <path d="M34 51 21 62M125 51l13 11" stroke="#ffc13c" stroke-width="4" stroke-linecap="round"/>
+ </g>
+</g>
+<rect x="8" y="8" width="884" height="314" rx="30" fill="none" stroke="#17131a" stroke-width="8"/>
+</svg>
