@@ -44,26 +44,29 @@ p{margin:0;font-family:Arial,sans-serif;font-size:.85rem;color:var(--muted);text
 
 .brand-logo{display:block;height:auto;object-fit:contain}.header-logo{width:min(220px,55vw);max-height:76px}.front-logo{width:min(560px,92vw);max-height:190px}#front h2{font-size:0;line-height:0}
 @media (max-height:650px){.front-logo{width:min(420px,72vw);max-height:110px}}
+
+/* Simple, modest home screen; keep the existing logo only on the title screen. */
+body{background:#f1e2c0;color:#2b2420}
+#front{background:var(--bg);color:var(--ink);gap:clamp(20px,4vh,34px);padding:24px;overflow:auto}
+#front:before{display:none}
+#front>*{position:relative;z-index:1}
+#front h2{margin:0;line-height:0}
+#front .front-logo{width:min(560px,88vw);max-height:32vh}
+#go{font:700 1.05rem Arial,sans-serif;letter-spacing:.14em;padding:15px 48px;border:0;border-radius:8px;background:var(--accent);color:#fff;min-height:52px;box-shadow:0 4px 0 #81301e;touch-action:manipulation}
+#go:active{transform:translateY(2px);box-shadow:0 2px 0 #81301e}
+#garagePanel[hidden]{display:none}
+@media (orientation:landscape){#front{gap:14px}#front .front-logo{width:min(52vw,480px);max-height:38vh}}
 </style>
 </head>
 <body>
-<h1><img class="brand-logo header-logo" src="logo.svg" alt="Dust Run"></h1>
 <div class="hud"><div><span>Score </span><b id="sc">0</b></div><div><span>Best </span><b id="bs">0</b></div><button id="ps">Paint shop</button></div>
 <canvas id="c" width="360" height="600" aria-label="Car game"></canvas>
 <p>Steer with ← → or A and D. On a phone, tap the left or right side.</p>
 <div id="front" aria-label="Dust Run home screen">
 <h2><img class="brand-logo front-logo" src="logo.svg" alt="Dust Run"></h2>
-<div class="tagline">Race the desert. Beat your best.</div>
-<div id="homeActions" class="home-actions">
-<button id="homePlay" class="menu-btn primary">🏁 &nbsp; Play</button>
-<button id="garageOpen" class="menu-btn">🚘 &nbsp; Garage</button>
-<button id="settingsOpen" class="menu-btn">⚙ &nbsp; Settings &amp; Controls</button>
-</div>
-<div id="garagePanel" hidden><p style="color:#ffe2a1;font-weight:bold;letter-spacing:.12em">YOUR RIDE · GARAGE</p><canvas id="pv" width="120" height="170"></canvas><div id="sw"></div><div id="pt"></div><button id="garageBack" class="menu-btn">← Back to home</button></div>
-<div id="settingsPanel" hidden><strong style="color:#ffe2a1">HOW TO DRIVE</strong><br>Desktop: ← → or A / D<br>iPad &amp; phone: touch the left or right side of the road<br><br><button id="settingsBack" class="menu-btn">← Back to home</button></div>
-<p style="color:#ffe6be;font-size:.8rem;letter-spacing:.05em">ENDLESS DESERT RUNNER · DODGE TRAFFIC</p>
-</div>
-<script>
+<button id="go">START</button>
+<div id="garagePanel" hidden><p>Pick your paint job</p><canvas id="pv" width="120" height="170"></canvas><div id="sw"></div><div id="pt"></div></div>
+</div><script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=360,H=600,RX=50,RW=260,LANE=RW/3,CW=38,CH=68;
 // Keep the game world at a stable 360x600 while rendering sharply on Retina/high-DPI screens.
@@ -180,13 +183,8 @@ function buildFront(){
   pvx.save();pvx.translate(60,85);pvx.scale(1.5,1.5);car(0,0,paint.col,true,pvx);pvx.restore();
 }
 buildFront();
-document.getElementById('homePlay').onclick=()=>{front.hidden=true;start()};
-document.getElementById('go').onclick=()=>{front.hidden=true;start()};
-document.getElementById('garageOpen').onclick=()=>{document.getElementById('homeActions').hidden=true;document.getElementById('settingsPanel').hidden=true;document.getElementById('garagePanel').hidden=false;buildFront()};
-document.getElementById('garageBack').onclick=()=>{document.getElementById('garagePanel').hidden=true;document.getElementById('homeActions').hidden=false};
-document.getElementById('settingsOpen').onclick=()=>{document.getElementById('homeActions').hidden=true;document.getElementById('garagePanel').hidden=true;document.getElementById('settingsPanel').hidden=false};
-document.getElementById('settingsBack').onclick=()=>{document.getElementById('settingsPanel').hidden=true;document.getElementById('homeActions').hidden=false};
-document.getElementById('ps').onclick=()=>{state='ready';front.hidden=false;document.getElementById('homeActions').hidden=true;document.getElementById('settingsPanel').hidden=true;document.getElementById('garagePanel').hidden=false;buildFront()};
+document.getElementById('go').onclick=()=>{front.hidden=true;document.getElementById('garagePanel').hidden=true;start()};
+document.getElementById('ps').onclick=()=>{state='ready';front.hidden=false;document.getElementById('garagePanel').hidden=false;buildFront()};
 requestAnimationFrame(loop);
 </script>
 </body>
