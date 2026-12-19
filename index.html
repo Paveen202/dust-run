@@ -25,7 +25,7 @@ h1{font-size:1.4rem;margin:0;letter-spacing:.04em;font-weight:400}
 .pt{font:inherit;font-size:.75rem;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
 .on{outline:3px solid var(--accent);outline-offset:2px}
 #go{font:inherit;font-size:1.1rem;padding:10px 26px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
-canvas{height:min(72vh,640px);max-width:100%;aspect-ratio:3/5;border-radius:8px;touch-action:none;background:#d9b873}
+canvas#c{display:block;width:min(92vw, 430px, 42vh);height:auto;aspect-ratio:3/5;max-width:100%;max-height:70vh;border-radius:10px;touch-action:none;background:#d9b873;box-shadow:0 12px 32px rgba(48,32,18,.24);image-rendering:auto}\n@media (max-height:650px){body{gap:5px}h1{font-size:1.15rem}.hud{gap:14px;font-size:.85rem}canvas#c{width:min(42vw, 60vh, 360px)}body>p{font-size:.75rem}}\n@media (pointer:coarse){#go,#ps,.sw,.pt{touch-action:manipulation}#go{min-height:46px}#ps{min-height:38px}}
 p{margin:0;font-family:Arial,sans-serif;font-size:.85rem;color:var(--muted);text-align:center}
 </style>
 </head>
@@ -38,6 +38,9 @@ p{margin:0;font-family:Arial,sans-serif;font-size:.85rem;color:var(--muted);text
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=360,H=600,RX=50,RW=260,LANE=RW/3,CW=38,CH=68;
+// Keep the game world at a stable 360x600 while rendering sharply on Retina/high-DPI screens.
+function resizeGameCanvas(){const dpr=Math.min(window.devicePixelRatio||1,2.5);const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ctx.setTransform(dpr,0,0,dpr,0,0)}
+resizeGameCanvas();window.addEventListener('resize',resizeGameCanvas,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(resizeGameCanvas,120),{passive:true});
 const scEl=document.getElementById('sc'),bsEl=document.getElementById('bs');
 let best=0;try{best=+localStorage.getItem('dustrun-best')||0}catch(e){}
 bsEl.textContent=best;
@@ -106,9 +109,10 @@ function draw(){
   ctx.fillStyle='#d9b873';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#c9a35a';
   for(let i=-1;i<12;i++){const y=(i*60+offset*.5)%720-60;ctx.fillRect(14,y,8,4);ctx.fillRect(W-28,y+30,10,4)}
-  ctx.fillStyle='#3a3f4b';ctx.fillRect(RX,0,RW,H);
-  ctx.fillStyle='#e8e0cf';ctx.fillRect(RX-4,0,4,H);ctx.fillRect(RX+RW,0,4,H);
-  for(let l=1;l<3;l++)for(let i=-1;i<11;i++){ctx.fillRect(RX+LANE*l-2,i*60+offset,4,32)}
+  const road=ctx.createLinearGradient(RX,0,RX+RW,0);road.addColorStop(0,'#292e38');road.addColorStop(.5,'#454b56');road.addColorStop(1,'#292e38');ctx.fillStyle=road;ctx.fillRect(RX,0,RW,H);
+  ctx.fillStyle='#f2dca7';ctx.fillRect(RX-5,0,5,H);ctx.fillRect(RX+RW,0,5,H);
+  ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(RX+8,0,3,H);ctx.fillRect(RX+RW-11,0,3,H);
+  for(let l=1;l<3;l++)for(let i=-1;i<11;i++){const y=i*60+offset;ctx.fillStyle='rgba(255,255,255,.82)';ctx.fillRect(RX+LANE*l-2,y,4,32)}
   cars.forEach(c=>car(c.x,c.y,c.col,false));
   car(px,H-110,paint.col,true);
   ctx.restore();
