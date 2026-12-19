@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dust Run</title>
+<meta name="claude:search" content="Dust Run is a top-down endless car game. You steer a car along a desert highway and dodge oncoming traffic as the speed climbs. It plays with arrow keys, A and D, or by tapping the left and right sides of the screen. It looks like a classic arcade road racer with warm sand and asphalt colors.">
+<style>
+:root{--bg:#f1e2c0;--ink:#2b2420;--muted:#6b5b4b;--accent:#c4462b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2320;--ink:#f3e6cc;--muted:#b9a68c;--accent:#ee7d55;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a2320;--ink:#f3e6cc;--muted:#b9a68c;--accent:#ee7d55;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Bungee","Arial Black",Impact,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;box-sizing:border-box}
+h1{font-size:1.4rem;margin:0;letter-spacing:.04em;font-weight:400}
+.hud{display:flex;gap:24px;font-size:.95rem}
+.hud span{color:var(--muted)}
+.hud{align-items:center}
+#ps{font:inherit;font-size:.8rem;padding:4px 10px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+#front{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);z-index:5;padding:16px;text-align:center;overflow:auto}
+#front[hidden]{display:none}
+#front h2{font-size:2rem;margin:0;font-weight:400;letter-spacing:.04em}
+#front canvas{height:auto;width:120px;aspect-ratio:auto;border:3px solid var(--ink)}
+#sw,#pt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:340px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);padding:0;cursor:pointer}
+.pt{font:inherit;font-size:.75rem;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.on{outline:3px solid var(--accent);outline-offset:2px}
+#go{font:inherit;font-size:1.1rem;padding:10px 26px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+canvas{height:min(72vh,640px);max-width:100%;aspect-ratio:3/5;border-radius:8px;touch-action:none;background:#d9b873}
+p{margin:0;font-family:Arial,sans-serif;font-size:.85rem;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<h1>Dust Run</h1>
+<div class="hud"><div><span>Score </span><b id="sc">0</b></div><div><span>Best </span><b id="bs">0</b></div><button id="ps">Paint shop</button></div>
+<canvas id="c" width="360" height="600" aria-label="Car game"></canvas>
+<p>Steer with ← → or A and D. On a phone, tap the left or right side.</p>
+<div id="front"><h2>Dust Run</h2><p>Pick your paint job</p><canvas id="pv" width="120" height="170"></canvas><div id="sw"></div><div id="pt"></div><button id="go">Start driving</button></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=360,H=600,RX=50,RW=260,LANE=RW/3,CW=38,CH=68;
+const scEl=document.getElementById('sc'),bsEl=document.getElementById('bs');
+let best=0;try{best=+localStorage.getItem('dustrun-best')||0}catch(e){}
+bsEl.textContent=best;
+let paint={col:'#c4462b',pat:1};try{const q=JSON.parse(localStorage.getItem('dustrun-paint'));if(q&&/^#[0-9a-f]{6}$/i.test(q.col)&&q.pat>=0&&q.pat<=4)paint=q}catch(e){}
+let state='ready',px,cars,speed,dist,spawn,offset,dir=0,keys={},touch=0,shake=0;
+const colors=['#3d6fb5','#e0b43a','#4f9a6b','#8b5aa8','#d9d4c7'];
+function reset(){px=W/2;cars=[];speed=5;dist=0;spawn=0;offset=0;shake=0}
+reset();
+function start(){reset();state='play'}
+addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(['arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();
+  if(state!=='play'&&front.hidden&&(e.key===' '||e.key==='Enter'))start();
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function pt(e){const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width}
+cv.addEventListener('pointerdown',e=>{if(state!=='play'){start();return}touch=pt(e)<.5?-1:1});
+cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'){if(state==='play')touch=pt(e)<.5?-1:1}});
+addEventListener('pointerup',()=>{touch=0});
+function car(x,y,col,hero,c){
+  c=c||ctx;
+  c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x-CW/2+4,y-CH/2+5,CW,CH);
+  c.fillStyle='#1b1714';
+  [-.28,.28].forEach(b=>{c.fillRect(x-CW/2-3,y+b*CH-8,6,16);c.fillRect(x+CW/2-3,y+b*CH-8,6,16)});
+  c.fillStyle=col;c.beginPath();c.roundRect(x-CW/2,y-CH/2,CW,CH,9);c.fill();
+  if(hero){
+    if(paint.pat===1){c.fillStyle='#fff';c.fillRect(x-3,y-CH/2+2,6,CH-4)}
+    if(paint.pat===2){c.fillStyle='#fff';c.fillRect(x-8,y-CH/2+2,3,CH-4);c.fillRect(x+5,y-CH/2+2,3,CH-4)}
+    if(paint.pat===3){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.roundRect(x-CW/2,y+6,CW,CH/2-6,[0,0,9,9]);c.fill()}
+    if(paint.pat===4){c.fillStyle='#ff9f1c';[-1,1].forEach(s=>{c.beginPath();c.moveTo(x+s*CW/2,y-CH/2+6);c.lineTo(x+s*(CW/2-10),y-CH/2+20);c.lineTo(x+s*CW/2,y-CH/2+32);c.fill()})}
+  }
+  c.fillStyle='rgba(20,28,40,.75)';c.fillRect(x-CW/2+6,y-(hero?14:-4),CW-12,16);
+  c.fillStyle='#ffe9a8';
+  if(hero){c.fillRect(x-CW/2+4,y-CH/2,8,5);c.fillRect(x+CW/2-12,y-CH/2,8,5)}
+  else{c.fillRect(x-CW/2+4,y+CH/2-5,8,5);c.fillRect(x+CW/2-12,y+CH/2-5,8,5)}
+}
+function update(){
+  if(state!=='play')return;
+  const want=(keys.arrowleft||keys.a?-1:0)+(keys.arrowright||keys.d?1:0)||touch;
+  px+=want*(5+speed*.25);
+  px=Math.max(RX+CW/2+4,Math.min(RX+RW-CW/2-4,px));
+  speed=Math.min(14,5+dist/4000);
+  dist+=speed;offset=(offset+speed)%60;
+  spawn-=speed;
+  if(spawn<=0){
+    const lane=Math.floor(Math.random()*3);
+    cars.push({x:RX+LANE*lane+LANE/2,y:-60,col:colors[Math.floor(Math.random()*colors.length)],v:speed*.35});
+    spawn=170+Math.random()*130-speed*4;
+  }
+  const py=H-110;
+  for(const c of cars){
+    c.y+=speed-c.v*.6;
+    if(Math.abs(c.x-px)<CW-4&&Math.abs(c.y-py)<CH-6){
+      state='over';shake=14;
+      const s=Math.floor(dist/10);
+      if(s>best){best=s;bsEl.textContent=best;try{localStorage.setItem('dustrun-best',best)}catch(e){}}
+    }
+  }
+  cars=cars.filter(c=>c.y<H+80);
+  scEl.textContent=Math.floor(dist/10);
+}
+function text(t,y,size,col){ctx.fillStyle=col;ctx.font=size+'px "Bungee","Arial Black",Impact,sans-serif';ctx.textAlign='center';ctx.fillText(t,W/2,y)}
+function draw(){
+  ctx.save();
+  if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake--}
+  ctx.fillStyle='#d9b873';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#c9a35a';
+  for(let i=-1;i<12;i++){const y=(i*60+offset*.5)%720-60;ctx.fillRect(14,y,8,4);ctx.fillRect(W-28,y+30,10,4)}
+  ctx.fillStyle='#3a3f4b';ctx.fillRect(RX,0,RW,H);
+  ctx.fillStyle='#e8e0cf';ctx.fillRect(RX-4,0,4,H);ctx.fillRect(RX+RW,0,4,H);
+  for(let l=1;l<3;l++)for(let i=-1;i<11;i++){ctx.fillRect(RX+LANE*l-2,i*60+offset,4,32)}
+  cars.forEach(c=>car(c.x,c.y,c.col,false));
+  car(px,H-110,paint.col,true);
+  ctx.restore();
+  if(state==='ready'){
+    ctx.fillStyle='rgba(30,24,20,.6)';ctx.fillRect(0,0,W,H);
+    text('DUST RUN',250,40,'#f3e6cc');text('Tap or press Space to drive',290,15,'#f3e6cc');
+  }else if(state==='over'){
+    ctx.fillStyle='rgba(30,24,20,.65)';ctx.fillRect(0,0,W,H);
+    text('CRASHED',240,38,'#ee7d55');text('Score '+Math.floor(dist/10),280,20,'#f3e6cc');
+    text('Tap or press Space to retry',320,14,'#f3e6cc');
+  }
+}
+let last=0;
+function loop(t){
+  const dt=Math.min(3,(t-last)/16.67||1);last=t;
+  for(let i=0;i<Math.max(1,Math.round(dt));i++)update();
+  draw();requestAnimationFrame(loop);
+}
+const front=document.getElementById('front'),pvc=document.getElementById('pv'),pvx=pvc.getContext('2d'),swEl=document.getElementById('sw'),patEl=document.getElementById('pt');
+const PCOL=['#c4462b','#e0b43a','#3d6fb5','#4f9a6b','#8b5aa8','#f2f2f2','#2b2420','#e8731a'],PAT=['Plain','Racing stripe','Twin stripes','Two-tone','Flames'];
+function savePaint(){try{localStorage.setItem('dustrun-paint',JSON.stringify(paint))}catch(e){}}
+function buildFront(){
+  swEl.innerHTML='';patEl.innerHTML='';
+  PCOL.forEach(c=>{const b=document.createElement('button');b.className='sw'+(paint.col===c?' on':'');b.style.background=c;b.setAttribute('aria-label','Paint color '+c);b.onclick=()=>{paint.col=c;savePaint();buildFront()};swEl.appendChild(b)});
+  PAT.forEach((n,i)=>{const b=document.createElement('button');b.className='pt'+(paint.pat===i?' on':'');b.textContent=n;b.onclick=()=>{paint.pat=i;savePaint();buildFront()};patEl.appendChild(b)});
+  pvx.fillStyle='#d9b873';pvx.fillRect(0,0,120,170);pvx.fillStyle='#3a3f4b';pvx.fillRect(15,0,90,170);
+  pvx.save();pvx.translate(60,85);pvx.scale(1.5,1.5);car(0,0,paint.col,true,pvx);pvx.restore();
+}
+buildFront();
+document.getElementById('go').onclick=()=>{front.hidden=true;start()};
+document.getElementById('ps').onclick=()=>{state='ready';front.hidden=false;buildFront()};
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
