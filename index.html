@@ -27,14 +27,14 @@ h1{font-size:1.4rem;margin:0;letter-spacing:.04em;font-weight:400}
 #go{font:inherit;font-size:1.1rem;padding:10px 26px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
 canvas#c{display:block;width:min(92vw, 430px, 42vh);height:auto;aspect-ratio:3/5;max-width:100%;max-height:70vh;border-radius:10px;touch-action:none;background:#d9b873;box-shadow:0 12px 32px rgba(48,32,18,.24);image-rendering:auto}\n@media (max-height:650px){body{gap:5px}h1{font-size:1.15rem}.hud{gap:14px;font-size:.85rem}canvas#c{width:min(42vw, 60vh, 360px)}body>p{font-size:.75rem}}\n@media (pointer:coarse){#go,#ps,.sw,.pt{touch-action:manipulation}#go{min-height:46px}#ps{min-height:38px}}
 p{margin:0;font-family:Arial,sans-serif;font-size:.85rem;color:var(--muted);text-align:center}
-</style>
+\n.brand-logo{display:block;height:auto;object-fit:contain}.header-logo{width:min(220px,55vw);max-height:76px}.front-logo{width:min(560px,92vw);max-height:190px}#front h2{font-size:0;line-height:0}\n@media (max-height:650px){.front-logo{width:min(420px,72vw);max-height:110px}}\n</style>
 </head>
 <body>
-<h1>Dust Run</h1>
+<h1><img class="brand-logo header-logo" src="logo.svg" alt="Dust Run"></h1>
 <div class="hud"><div><span>Score </span><b id="sc">0</b></div><div><span>Best </span><b id="bs">0</b></div><button id="ps">Paint shop</button></div>
 <canvas id="c" width="360" height="600" aria-label="Car game"></canvas>
 <p>Steer with ← → or A and D. On a phone, tap the left or right side.</p>
-<div id="front"><h2>Dust Run</h2><p>Pick your paint job</p><canvas id="pv" width="120" height="170"></canvas><div id="sw"></div><div id="pt"></div><button id="go">Start driving</button></div>
+<div id="front"><h2><img class="brand-logo front-logo" src="logo.svg" alt="Dust Run"></h2><p>Pick your paint job</p><canvas id="pv" width="120" height="170"></canvas><div id="sw"></div><div id="pt"></div><button id="go">Start driving</button></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=360,H=600,RX=50,RW=260,LANE=RW/3,CW=38,CH=68;
