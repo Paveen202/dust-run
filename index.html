@@ -67,7 +67,9 @@ body{background:#f1e2c0;color:#2b2420}
 .home-colors{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;max-width:min(90vw,400px)}
 .home-color{width:32px;height:32px;border:3px solid rgba(255,255,255,.85);border-radius:50%;padding:0;box-shadow:0 1px 4px #0004;cursor:pointer;touch-action:manipulation}
 .home-color[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
-#pauseBtn{border:1px solid #b9a78b;border-radius:7px;background:#f7e9c9;color:#2b2420;padding:7px 10px;font:700 .9rem Arial,sans-serif;min-height:38px;touch-action:manipulation}#pauseBtn:disabled{opacity:.45}
+#pauseBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:20;border:2px solid #5a3020;border-radius:9px;background:#ffe16b;color:#21172a;padding:10px 14px;font:900 1rem Arial,sans-serif;min-height:44px;box-shadow:0 3px 0 #9d4b20;touch-action:manipulation;display:none}
+#pauseBtn:disabled{opacity:.45}
+#pauseBtn:focus-visible{outline:3px solid #2675ff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -105,7 +107,7 @@ try{const saved=localStorage.getItem('dustrun-background');if(saved)bgTheme=BG_T
 const colors=['#3d6fb5','#e0b43a','#4f9a6b','#8b5aa8','#d9d4c7'];
 function reset(){px=W/2;cars=[];speed=5;dist=0;spawn=0;offset=0;shake=0}
 reset();
-function syncPauseButton(){const b=document.getElementById('pauseBtn');b.disabled=!(state==='play'||state==='paused');b.textContent=state==='paused'?'▶ Resume':'Ⅱ Pause';b.setAttribute('aria-label',state==='paused'?'Resume game':'Pause game')}
+function syncPauseButton(){const b=document.getElementById('pauseBtn');const active=state==='play'||state==='paused';b.disabled=!active;b.style.display=active?'inline-flex':'none';b.textContent=state==='paused'?'▶ Resume':'Ⅱ Pause';b.setAttribute('aria-label',state==='paused'?'Resume game':'Pause game')}
 function start(){reset();state='play';syncPauseButton()}
 document.getElementById('pauseBtn').onclick=()=>{if(state==='play')state='paused';else if(state==='paused')state='play';syncPauseButton()};
 addEventListener('keydown',e=>{
