@@ -61,7 +61,7 @@ function panelShape(points,material,y,depth=.025){const sh=new THREE.Shape();sh.
 const bodyOutline=[[-.56,-2.2],[.56,-2.2],[.82,-1.72],[.99,-.8],[1.02,.95],[.88,1.7],[.62,2.13],[-.62,2.13],[-.88,1.7],[-1.02,.95],[-.99,-.8],[-.82,-1.72]];
 panelShape(bodyOutline,paint,.72,.48);
 // Sloped cabin: four roof corners and four belt-line corners.
-function polyMesh(vertices,faces,material){const geo=new THREE.BufferGeometry();const data=[];for(const f of faces){for(const i of f)data.push(...vertices[i])}geo.setAttribute('position',new THREE.Float32BufferAttribute(data,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,material);m.material.side=THREE.DoubleSide;m.castShadow=true;m.receiveShadow=true;car.add(m);return m}
+function polyMesh(vertices,faces,material){const geo=new THREE.BufferGeometry();const data=[];for(const f of faces){for(let j=1;j<f.length-1;j++){for(const i of [f[0],f[j],f[j+1]])data.push(...vertices[i])}}geo.setAttribute('position',new THREE.Float32BufferAttribute(data,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,material);m.material.side=THREE.DoubleSide;m.castShadow=true;m.receiveShadow=true;car.add(m);return m}
 const cabinVerts=[[-.77,1.0,-1.18],[.77,1.0,-1.18],[-.73,1.0,.95],[.73,1.0,.95],[-.52,1.48,-.67],[.52,1.48,-.67],[-.5,1.48,.48],[.5,1.48,.48]];
 polyMesh(cabinVerts,[[0,1,5,4],[1,3,7,5],[3,2,6,7],[2,0,4,6],[4,5,7,6]],paint);
 // Dark glass panels follow the sloped windshield, rear glass and side windows.
