@@ -1,1 +1,12 @@
-{"name":"Dust Run","short_name":"Dust Run","start_url":"./","scope":"./","display":"standalone","background_color":"#1c264b","theme_color":"#1c264b","icons":[{"src":"app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "Dust Run",
+  "short_name": "Dust Run",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c264b",
+  "theme_color": "#1c264b",
+  "icons": [
+    {"src":"app-icon.svg?v=2","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
