@@ -21,7 +21,18 @@
 <div id="touch"><button id="left">◀</button><button id="right">▶</button><div class="pedals"><button id="brake">BRAKE</button><button id="gas" class="primary">DRIVE</button></div></div>
 <div class="panel" id="panel"><button class="close" onclick="closePanel()">✕</button><div id="panelContent"></div></div><div class="toast" id="toast"></div><div class="footer">EARLY PLAYABLE PROTOTYPE · Online multiplayer is not connected yet</div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (firstError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (secondError) {
+    document.body.innerHTML = '<div style="font:16px system-ui;padding:28px;color:white;background:#101923;min-height:100vh"><h1>Torque Town could not load</h1><p>The 3D engine could not be downloaded. Check your internet connection and reload this page.</p><p style="color:#9fb1c3">If you are using an in-app browser, try opening the game in Safari or Chrome.</p></div>';
+    throw secondError;
+  }
+}
+try {
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc7df);scene.fog=new THREE.Fog(0x9fc7df,110,430);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,900);
@@ -94,6 +105,14 @@ function sign(x,z,title){const group=new THREE.Group();group.position.set(x,0,z)
 sign(-15,16,'DOWNTOWN');sign(16,-65,'CITY CENTRE');sign(65,14,'GARAGE DISTRICT');sign(-65,-14,'DEALERSHIP');
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);update(dt);renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
+
+} catch (err) {
+  console.error('Torque Town startup error:', err);
+  const message = String(err && (err.message || err));
+  document.body.innerHTML = '<div style="font:16px system-ui;padding:28px;color:white;background:#101923;min-height:100vh"><h1>Torque Town hit a startup error</h1><p>The game could not finish starting. Please reload once.</p><pre style="white-space:pre-wrap;color:#ffd166"></pre><p style="color:#9fb1c3">If it still fails, send a screenshot of this message.</p></div>';
+  const pre = document.querySelector('pre');
+  if (pre) pre.textContent = message;
+}
 </script>
 </body>
 </html>
