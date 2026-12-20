@@ -14,6 +14,9 @@
 </head>
 <body>
 <div id="game"></div>
+<div id="startup-note" style="position:fixed;z-index:99999;inset:0;display:flex;align-items:center;justify-content:center;padding:28px;background:#101923;color:#fff;font:16px system-ui;text-align:center">
+  <div style="max-width:520px"><h1 style="color:#69e5ff">Torque Town</h1><p id="startup-message">Starting the 3D engine…</p><p style="color:#b8c7d5">If this screen stays here, open the game in Safari or Chrome and check your internet connection.</p><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:10px;background:#69e5ff;color:#101923;font-weight:700">Reload game</button></div>
+</div>
 <div id="topbar"><div class="brand"><b>TORQUE TOWN</b><small>DRIVE • BUILD • LEARN</small></div><div class="money"><span>Available cash</span><strong id="cash">$1,000,000</strong></div></div>
 <div class="hint">WASD / arrows: drive & steer · Space: brake · Explore the coast, river and airport.</div>
 <div id="speedbox"><div id="speed">000</div><small>KM/H <span id="gear">D</span></small></div>
@@ -36,7 +39,7 @@ try {
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc7df);scene.fog=new THREE.Fog(0x9fc7df,110,430);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,900);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);document.querySelector('#startup-note').style.display='none';
 scene.add(new THREE.HemisphereLight(0xd8efff,0x59634e,2.1));const sun=new THREE.DirectionalLight(0xfff0d2,3);sun.position.set(-70,110,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-130;sun.shadow.camera.right=130;sun.shadow.camera.top=130;sun.shadow.camera.bottom=-130;scene.add(sun);
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const groundMat=mat(0x718b69),roadMat=mat(0x303944),sideMat=mat(0xb4b8b5),lineMat=mat(0xf5f0d7),glassMat=new THREE.MeshStandardMaterial({color:0x193446,roughness:.22,metalness:.25}),rubber=mat(0x14191e),rim=mat(0xaebbc3,.28,.8);
@@ -108,6 +111,8 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 
 } catch (err) {
   console.error('Torque Town startup error:', err);
+  const note = document.querySelector('#startup-note');
+  if (note) note.style.display = 'flex';
   const message = String(err && (err.message || err));
   document.body.innerHTML = '<div style="font:16px system-ui;padding:28px;color:white;background:#101923;min-height:100vh"><h1>Torque Town hit a startup error</h1><p>The game could not finish starting. Please reload once.</p><pre style="white-space:pre-wrap;color:#ffd166"></pre><p style="color:#9fb1c3">If it still fails, send a screenshot of this message.</p></div>';
   const pre = document.querySelector('pre');
