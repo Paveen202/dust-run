@@ -1,1 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="28" fill="#171b2b"/><image href="logo.svg" x="3" y="55" width="174" height="64" preserveAspectRatio="xMidYMid meet"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15274c"/><stop offset=".48" stop-color="#47749a"/><stop offset=".7" stop-color="#f7a14a"/><stop offset="1" stop-color="#9c3f2c"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#555766"/><stop offset="1" stop-color="#171c2a"/></linearGradient>
+ <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#bfcbd6"/><stop offset=".55" stop-color="#687889"/><stop offset="1" stop-color="#f8fbff"/></linearGradient>
+ <linearGradient id="flame" x2="0" y2="1"><stop stop-color="#fff36a"/><stop offset=".45" stop-color="#ffb21d"/><stop offset="1" stop-color="#e94b16"/></linearGradient>
+ <linearGradient id="car" x2="1" y2="0"><stop stop-color="#8e1420"/><stop offset=".45" stop-color="#ff4240"/><stop offset=".72" stop-color="#d21f2c"/><stop offset="1" stop-color="#650e1b"/></linearGradient>
+ <clipPath id="clip"><rect width="512" height="512" rx="82"/></clipPath>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<g clip-path="url(#clip)">
+ <rect width="512" height="512" fill="url(#sky)"/>
+ <circle cx="382" cy="222" r="76" fill="#ffd47a" opacity=".92"/>
+ <path d="M0 268 72 199 121 235 198 159 272 246 339 183 420 239 512 166V512H0Z" fill="#53394a"/>
+ <path d="M0 300 75 249 145 281 231 220 301 279 390 226 512 284V512H0Z" fill="#b45439"/>
+ <path d="M0 346 96 304 160 327 250 276 327 324 416 287 512 320V512H0Z" fill="#e47a3c"/>
+ <g transform="translate(360 88) rotate(12)"><path d="M0 0v130" stroke="#f5f3e8" stroke-width="7"/><path d="M2 2h104v76H2Z" fill="#fff"/><path d="M2 2h34v25H2Zm68 0h36v25H70ZM36 27h34v25H36ZM2 52h34v26H2Zm68 0h36v26H70Z" fill="#222638"/></g>
+ <path d="M150 292 355 292 512 512H0Z" fill="url(#road)"/>
+ <path d="M240 302h28l-10 52h-30Zm-19 85h45l-16 72h-52Zm-24 101h70l-10 24h-80Z" fill="#f6e8bb" opacity=".85"/>
+ <path d="M0 422 174 341l-19 27L0 464Zm512-7-175-74 18 31 157 74Z" fill="#ffb14b" opacity=".7"/>
+ <text x="256" y="133" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="86" font-weight="1000" letter-spacing="-4" fill="#121827" stroke="#121827" stroke-width="16" paint-order="stroke">DUST</text>
+ <text x="256" y="133" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="86" font-weight="1000" letter-spacing="-4" fill="url(#silver)" stroke="#e7f1f8" stroke-width="2" paint-order="stroke">DUST</text>
+ <text x="256" y="211" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="91" font-weight="1000" letter-spacing="1" fill="#291625" stroke="#291625" stroke-width="17" paint-order="stroke">RUN</text>
+ <text x="256" y="211" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="91" font-weight="1000" letter-spacing="1" fill="url(#flame)" stroke="#fff0b2" stroke-width="2" paint-order="stroke">RUN</text>
+ <g transform="translate(0 10) rotate(-8 256 380)">
+  <ellipse cx="256" cy="419" rx="137" ry="31" fill="#10131d" opacity=".65" filter="url(#shadow)"/>
+  <path d="M108 400q-40 4-65-16 33 2 53-16-5 25 12 32Zm34 16q-38 12-62-1 31-6 44-28-1 21 18 29Zm241-2q35 4 59-17-31 4-43-18 0 22-16 35Z" fill="#e8b06b" opacity=".9"/>
+  <path d="M149 346q9-32 35-44l46-14q28-7 53 3l53 21q22 9 30 33l12 49q-3 19-23 24l-166 3q-22-4-26-25Z" fill="url(#car)" stroke="#ff9b79" stroke-width="4"/>
+  <path d="M203 308q21-21 45-21t47 15l23 22-140 0Z" fill="#182b43" stroke="#91b5d0" stroke-width="4"/>
+  <path d="M214 307q16-13 34-13v26h-52Zm44-12q17 3 30 14l8 11h-38Z" fill="#76b4d6" opacity=".85"/>
+  <path d="M173 352 339 353l-7 15-158 0Z" fill="#ffdfc2" opacity=".85"/>
+  <path d="M155 379 357 379l8 22-207 5Z" fill="#b71d2a"/>
+  <path d="M178 385h32v11h-32Zm165 0h-32v11h32Z" fill="#fff2c7"/>
+  <path d="M183 338 206 331l-3 13-23 6Zm141-2 20 7 4 8-24-4Z" fill="#f8e2a2"/>
+  <path d="M171 405 350 402" stroke="#fff" stroke-width="3" opacity=".6"/>
+  <path d="M147 354 133 374l10 28 20 4-8-31Zm212-3 18 19-5 31-19 4 8-32Z" fill="#151923"/>
+  <path d="M157 370h17v26h-17Zm201-1h17v26h-17Z" fill="#10131a"/>
+ </g>
+ <rect x="8" y="8" width="496" height="496" rx="76" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="5"/>
+</g></svg>
