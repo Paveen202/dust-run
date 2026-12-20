@@ -158,7 +158,7 @@ const targetBlend=moving?1:0;walkBlend+=(targetBlend-walkBlend)*Math.min(1,dt*10
 walkPhase+=dt*(sprint?12:8);
 const swing=Math.sin(walkPhase)*.62*walkBlend;
 legL.rotation.x=swing;legR.rotation.x=-swing;armL.rotation.x=-swing*.8;armR.rotation.x=swing*.8;
-torso.rotation.z=Math.sin(walkPhase*2)*.035*walkBlend;avatar.position.y+=Math.abs(Math.sin(walkPhase))*0.035*walkBlend;
+torso.rotation.z=Math.sin(walkPhase*2)*.035*walkBlend;torso.position.y=1.08+Math.abs(Math.sin(walkPhase))*0.035*walkBlend;
 const followYaw=playerYaw+cameraOrbit;
 const follow=new THREE.Vector3(avatar.position.x-Math.sin(followYaw)*cameraDistance,avatar.position.y+3.0,avatar.position.z-Math.cos(followYaw)*cameraDistance);
 camera.position.lerp(follow,1-Math.pow(.001,dt));camera.lookAt(avatar.position.x,avatar.position.y+1.0,avatar.position.z);
