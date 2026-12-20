@@ -42,7 +42,7 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,900);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);document.querySelector('#startup-note').style.display='none';
 scene.add(new THREE.HemisphereLight(0xd8efff,0x59634e,2.1));const sun=new THREE.DirectionalLight(0xfff0d2,3);sun.position.set(-70,110,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-130;sun.shadow.camera.right=130;sun.shadow.camera.top=130;sun.shadow.camera.bottom=-130;scene.add(sun);
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const groundMat=mat(0x718b69),roadMat=mat(0x303944),sideMat=mat(0xb4b8b5),lineMat=mat(0xf5f0d7),glassMat=new THREE.MeshStandardMaterial({color:0x193446,roughness:.22,metalness:.25}),rubber=mat(0x14191e),rim=mat(0xaebbc3,.28,.8);
+const groundMat=mat(0x718b69),roadMat=mat(0x303944),sideMat=mat(0xb4b8b5),lineMat=mat(0xf5f0d7),concreteMat=mat(0x8c989d),glassMat=new THREE.MeshStandardMaterial({color:0x193446,roughness:.22,metalness:.25}),rubber=mat(0x14191e),rim=mat(0xaebbc3,.28,.8);
 function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(900,900),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.16;floor.receiveShadow=true;scene.add(floor);
 // City grid with open streets and skyline; scenery only, deliberately no NPCs or traffic.
@@ -95,7 +95,7 @@ const riverShape=new THREE.Shape();riverShape.moveTo(-440,-205);riverShape.bezie
 const river=new THREE.Mesh(new THREE.ShapeGeometry(riverShape),new THREE.MeshStandardMaterial({color:0x258db7,roughness:.25,metalness:.05,side:THREE.DoubleSide}));river.rotation.x=-Math.PI/2;river.position.y=-.015;scene.add(river);
 const riverBankMat=mat(0xd8c18d);const riverEdge1=new THREE.Mesh(new THREE.ShapeGeometry(riverShape),new THREE.MeshBasicMaterial({color:0x77c8d5,transparent:true,opacity:.42,side:THREE.DoubleSide}));riverEdge1.rotation.x=-Math.PI/2;riverEdge1.position.y=-.035;riverEdge1.scale.set(1.015,1.015,1.015);scene.add(riverEdge1);
 // Airport with runway markings, apron, terminal, hangars and a parked fictional aircraft silhouette.
-const runwayMat=mat(0x343b43),concreteMat=mat(0x8c989d),airportGlass=mat(0x3d7387,.25,.25);
+const runwayMat=mat(0x343b43),airportGlass=mat(0x3d7387,.25,.25);
 box(scene,220,-.045,-285,190,.12,28,runwayMat);box(scene,220,.025,-285,175,.035,.28,lineMat);
 for(let x=145;x<300;x+=18)box(scene,x,.026,-285,.35,.035,1.2,lineMat);
 box(scene,220,-.035,-252,125,.1,24,concreteMat);
