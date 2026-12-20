@@ -96,19 +96,4 @@ const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
 </script>
 </body>
-</html>+reward.toLocaleString('en-US'))}else if(Math.floor(performance.now()/1000)%8===0){document.querySelector('.hint').textContent='Checkpoint: '+Math.round(dist)+' m away · Drive to the glowing marker.'}}
-function updateCash(){document.querySelector('#cash').textContent='$'+cash.toLocaleString('en-US')}
-function toast(msg){const t=document.querySelector('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2300)}
-window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='Escape')closePanel()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function bind(id,down,up){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down()});for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,e=>{e.preventDefault();up()})}
-bind('gas',()=>touchGas=true,()=>touchGas=false);bind('brake',()=>touchBrake=true,()=>touchBrake=false);bind('left',()=>keys.arrowleft=true,()=>keys.arrowleft=false);bind('right',()=>keys.arrowright=true,()=>keys.arrowright=false);
-function update(dt){const forward=keys.w||keys.arrowup||touchGas,back=keys.s||keys.arrowdown||touchBrake,turnL=keys.a||keys.arrowleft,turnR=keys.d||keys.arrowright,braking=keys[' '];if(forward)velocity+=17*dt;if(back)velocity-=20*dt;if(braking)velocity*=Math.max(0,1-4*dt);velocity*=Math.pow(.987,dt*60);velocity=THREE.MathUtils.clamp(velocity,-12,47);const sp=Math.abs(velocity);if(turnL)steer=THREE.MathUtils.clamp(steer+2.2*dt,-.65,.65);else if(turnR)steer=THREE.MathUtils.clamp(steer-2.2*dt,-.65,.65);else steer*=Math.pow(.04,dt);yaw+=steer*(velocity>=0?1:-1)*sp*.025*dt;car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*velocity*dt;car.position.z+=Math.cos(yaw)*velocity*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-425,425);car.position.z=THREE.MathUtils.clamp(car.position.z,-425,425);wheels.forEach(w=>w.rotation.x-=velocity*dt*1.4);speedEl.textContent=String(Math.round(sp*3.6)).padStart(3,'0');document.querySelector('#gear').textContent=velocity<-.2?'R':'D';
-const target=new THREE.Vector3(car.position.x-Math.sin(yaw)*9,car.position.y+5.1,car.position.z-Math.cos(yaw)*9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(car.position.x,car.position.y+1,car.position.z);}
-// road-side location signs
-function sign(x,z,title){const group=new THREE.Group();group.position.set(x,0,z);box(group,0,1.5,0,.13,3,.13,mat(0x303943));box(group,0,2.7,0,5,.9,.16,mat(0x163d4a));const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#163d4a';ctx.fillRect(0,0,512,128);ctx.fillStyle='#ffffff';ctx.font='bold 40px Arial';ctx.textAlign='center';ctx.fillText(title,256,80);const tex=new THREE.CanvasTexture(canvas);const face=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.8),new THREE.MeshBasicMaterial({map:tex}));face.position.set(0,2.7,.095);group.add(face);scene.add(group)}
-sign(-15,16,'DOWNTOWN');sign(16,-65,'CITY CENTRE');sign(65,14,'GARAGE DISTRICT');sign(-65,-14,'DEALERSHIP');
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);update(dt);renderer.render(scene,camera)}animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
-</script>
-</body>
 </html>
