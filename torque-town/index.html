@@ -50,17 +50,23 @@ for(let k=-3;k<=3;k++){const z=k*48;box(scene,0,-.09,z,850,.18,13,roadMat);box(s
 for(let k=-3;k<=3;k++){const x=k*48;box(scene,x,-.08,0,13,.18,850,roadMat);box(scene,x-6.2,.015,0,.22,.025,850,lineMat);box(scene,x+6.2,.015,0,.22,.025,850,lineMat)}
 const buildingMats=[0x8798a4,0xc2b9a6,0x637e91,0xd0d1c9,0x687b83,0x9dabb3].map(c=>mat(c));
 const collisionBuildings=[];
-for(let x=-380;x<=380;x+=24){for(let z=-380;z<=380;z+=24){if(z>-265&&z<-95)continue;if(x>125&&x<315&&z<-190&&z>-330)continue;if(Math.abs(x%48)<11||Math.abs(z%48)<11)continue;if(Math.abs(x)<28&&Math.abs(z)<28)continue;const h=8+Math.random()*Math.random()*43,w=11+Math.random()*7,d=11+Math.random()*7;box(scene,x,h/2-.12,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)]);collisionBuildings.push({x,z,halfW:w/2+1.25,halfD:d/2+2.4});if(h>25){const roof=box(scene,x,h+.05,z,w*.35,.18,d*.35,mat(0x4c5c66));roof.castShadow=false}
-// Repeated windows on all four facades, with visible frames.
-const facadeGlass=new THREE.MeshStandardMaterial({color:h>20?0x3f7188:0x315063,metalness:.18,roughness:.22,emissive:0x10232c,emissiveIntensity:.18});
-const frameMat=mat(0x26343d);
-for(let yy=2.8;yy<h-1.5;yy+=3.2){for(let xx=-w*.34;xx<=w*.34;xx+=2.8){
-for(const side of [-1,1]){box(scene,x+xx,yy,z+side*(d/2+.025),1.55,1.15,.055,facadeGlass);box(scene,x+xx,yy-.62,z+side*(d/2+.055),1.68,.09,.07,frameMat)}
-}
-for(let zz=-d*.32;zz<=d*.32;zz+=2.8){for(const side of [-1,1]){box(scene,x+side*(w/2+.025),yy,z+zz,.055,1.15,1.55,facadeGlass);box(scene,x+side*(w/2+.055),yy-.62,z+zz,.07,.09,1.68,frameMat)}}
-}
+const pendingCommercialBuildings=[];
+for(let x=-380;x<=380;x+=24){for(let z=-380;z<=380;z+=24){if(z>-265&&z<-95)continue;if(x>125&&x<315&&z<-190&&z>-330)continue;if(Math.abs(x%48)<11||Math.abs(z%48)<11)continue;if(Math.abs(x)<28&&Math.abs(z)<28)continue;
+const h=8+Math.random()*Math.random()*43,w=11+Math.random()*7,d=11+Math.random()*7;const isHouse=h<12.5;const isCommercial=!isHouse&&h>17;
+box(scene,x,h/2-.12,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)]);collisionBuildings.push({x,z,halfW:w/2+1.25,halfD:d/2+2.4});
+if(isHouse){const roofMat=mat([0x59453b,0x7b3e32,0x39444e,0x6a6254][Math.floor(Math.random()*4)]);const roofAngle=Math.atan2(d*.38,d/2);
+const roofA=box(scene,x,h+.45,z-d*.22,w*1.12,.32,d*.72,roofMat);roofA.rotation.x=-roofAngle;
+const roofB=box(scene,x,h+.45,z+d*.22,w*1.12,.32,d*.72,roofMat);roofB.rotation.x=roofAngle;
+box(scene,x,h+.12,z,w*1.13,.22,d*1.08,roofMat);
+}else if(h>25){const roof=box(scene,x,h+.05,z,w*.35,.18,d*.35,mat(0x4c5c66));roof.castShadow=false}
+// Windows on all four sides.
+const facadeGlass=new THREE.MeshStandardMaterial({color:h>20?0x3f7188:0x315063,metalness:.18,roughness:.22,emissive:0x10232c,emissiveIntensity:.18});const frameMat=mat(0x26343d);
+for(let yy=2.8;yy<h-1.5;yy+=3.2){for(let xx=-w*.34;xx<=w*.34;xx+=2.8){for(const side of [-1,1]){box(scene,x+xx,yy,z+side*(d/2+.025),1.55,1.15,.055,facadeGlass);box(scene,x+xx,yy-.62,z+side*(d/2+.055),1.68,.09,.07,frameMat)}}
+for(let zz=-d*.32;zz<=d*.32;zz+=2.8){for(const side of [-1,1]){box(scene,x+side*(w/2+.025),yy,z+zz,.055,1.15,1.55,facadeGlass);box(scene,x+side*(w/2+.055),yy-.62,z+zz,.07,.09,1.68,frameMat)}}}
+if(isCommercial&&Math.random()<.72){const shopNames=['MARKET','CAFE','CITY BANK','TECH STORE','FASHION','SUPERMARKET','MOTOR HUB','BOOKS & MORE'];const shopName=shopNames[Math.floor(Math.random()*shopNames.length)];const accent=[0x19a7a1,0x3276d2,0xd66a38,0x8d55b7,0xc49a25][Math.floor(Math.random()*5)];const signY=Math.min(h-2.2,5.2);
+box(scene,x,signY,z-d/2-.16,Math.min(w*.9,10),1.15,.18,mat(accent));const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const sc=signCanvas.getContext('2d');sc.fillStyle='#'+accent.toString(16).padStart(6,'0');sc.fillRect(0,0,512,128);sc.fillStyle='#fff';sc.font='bold 42px Arial';sc.textAlign='center';sc.textBaseline='middle';sc.fillText(shopName,256,65);const signTex=new THREE.CanvasTexture(signCanvas);const signFace=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.88,9.7),.9),new THREE.MeshBasicMaterial({map:signTex}));signFace.position.set(x,signY,z-d/2-.265);scene.add(signFace);pendingCommercialBuildings.push({x,z,name:shopName,kind:'commercial',radius:13});}
 }}
-
+ 
 // Third-person player avatar with articulated limbs for walk/run animation.
 const avatar=new THREE.Group();scene.add(avatar);
 const skinMat=mat(0xd7a77c),shirtMat=mat(0x2b9db4),pantsMat=mat(0x26384b),shoeMat=mat(0x171c22);
@@ -90,7 +96,7 @@ window.customizeHair=(style)=>{characterStyle.hairStyle=style;applyCharacterStyl
 let walkPhase=0,walkBlend=0,verticalVelocity=0,grounded=true,footstepClock=0;
 let cameraOrbit=0,cameraPitch=.22,cameraDistance=5.8,cameraMode=0;
 
-const interactiveBuildings=[];
+const interactiveBuildings=[...pendingCommercialBuildings];
 function makeInteractiveBuilding(x,z,name,accent,kind){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,3.1,0,13,6.2,10,mat(0xb6c1c9));box(g,0,6.35,0,13.5,.45,10.5,mat(0x354552));
@@ -174,7 +180,7 @@ bind('gas',()=>touchGas=true,()=>touchGas=false);bind('brake',()=>touchBrake=tru
 window.togglePause=()=>{paused=!paused;document.querySelector('.hint').textContent=paused?'GAME PAUSED · Press Resume to continue.':'WASD / arrow keys to drive · Space to brake · Explore the city and visit your garage.';const b=[...document.querySelectorAll('.actions button')].find(x=>x.textContent.includes('Pause')||x.textContent.includes('Resume'));if(b)b.textContent=paused?'▶ Resume':'⏸ Pause';toast(paused?'Game paused':'Back on the road!')};
 window.cycleCameraView=()=>{cameraMode=(cameraMode+1)%3;const labels=['Third Person','Close View','First Person'];document.querySelector('#viewButton').textContent='🎥 View: '+labels[cameraMode];toast('Camera: '+labels[cameraMode])};
 window.toggleOnFoot=()=>{if(!onFoot){if(Math.abs(velocity)>1.5){toast('Stop the car before exiting.');return}onFoot=true;avatar.position.set(car.position.x+Math.sin(yaw)*2.2,0,car.position.z+Math.cos(yaw)*2.2);playerYaw=yaw;avatar.visible=true;car.visible=false;document.querySelector('#exitButton').textContent='🚗 Enter Car';document.querySelector('#hint').textContent='ON FOOT · WASD / arrows walk · F interact · E enter car';toast('You got out of the car. Explore nearby buildings!')}else{if(Math.hypot(avatar.position.x-car.position.x,avatar.position.z-car.position.z)>5){toast('Walk closer to your car to enter.');return}onFoot=false;avatar.visible=false;car.visible=true;document.querySelector('#exitButton').textContent='🚶 Exit Car';document.querySelector('#hint').textContent='WASD / arrows drive · E exit/enter · F interact with buildings';toast('You entered your car.')}};
-window.interactNearby=()=>{const pos=onFoot?avatar.position:car.position;let closest=null,dist=Infinity;for(const b of interactiveBuildings){const d=Math.hypot(pos.x-b.x,pos.z-b.z);if(d<dist){dist=d;closest=b}}if(!closest||dist>closest.radius){toast('Move closer to the Auto Workshop or Vehicle Dealership first.');return}if(closest.kind==='garage'){openPanel('garage');toast('Welcome to the Auto Workshop!')}else if(closest.kind==='dealership'){openPanel('cars');toast('Welcome to the Vehicle Dealership!')}};
+window.interactNearby=()=>{const pos=onFoot?avatar.position:car.position;let closest=null,dist=Infinity;for(const b of interactiveBuildings){const d=Math.hypot(pos.x-b.x,pos.z-b.z);if(d<dist){dist=d;closest=b}}if(!closest||dist>closest.radius){toast('Move closer to a building with a sign, the Auto Workshop, or the Vehicle Dealership.');return}if(closest.kind==='garage'){openPanel('garage');toast('Welcome to the Auto Workshop!')}else if(closest.kind==='dealership'){openPanel('cars');toast('Welcome to the Vehicle Dealership!')}else if(closest.kind==='commercial'){openPanel('jobs');toast('Welcome to '+closest.name+'! Explore City Jobs and learn how local businesses work.')}};
 function update(dt){if(paused)return;if(onFoot){
 const f=keys.w||keys.arrowup,b=keys.s||keys.arrowdown,l=keys.a||keys.arrowleft,r=keys.d||keys.arrowright;
 const forwardInput=(f?1:0)-(b?1:0),sideInput=(r?1:0)-(l?1:0),moving=Math.hypot(forwardInput,sideInput)>0;
