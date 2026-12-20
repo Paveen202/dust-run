@@ -50,8 +50,16 @@ for(let k=-3;k<=3;k++){const z=k*48;box(scene,0,-.09,z,850,.18,13,roadMat);box(s
 for(let k=-3;k<=3;k++){const x=k*48;box(scene,x,-.08,0,13,.18,850,roadMat);box(scene,x-6.2,.015,0,.22,.025,850,lineMat);box(scene,x+6.2,.015,0,.22,.025,850,lineMat)}
 const buildingMats=[0x8798a4,0xc2b9a6,0x637e91,0xd0d1c9,0x687b83,0x9dabb3].map(c=>mat(c));
 const collisionBuildings=[];
-for(let x=-380;x<=380;x+=24){for(let z=-380;z<=380;z+=24){if(z>-265&&z<-95)continue;if(x>125&&x<315&&z<-190&&z>-330)continue;if(Math.abs(x%48)<11||Math.abs(z%48)<11)continue; if(Math.abs(x)<28&&Math.abs(z)<28)continue;const h=8+Math.random()*Math.random()*43,w=11+Math.random()*7,d=11+Math.random()*7;const b=box(scene,x,h/2-.12,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)]);collisionBuildings.push({x,z,halfW:w/2+1.25,halfD:d/2+2.4});if(h>25){const roof=box(scene,x,h+.05,z,w*.35,.18,d*.35,mat(0x4c5c66));roof.castShadow=false} // window bands
-if(h>17){const windowMat=new THREE.MeshStandardMaterial({color:0x315063,metalness:.15,roughness:.28});for(let yy=4;yy<h-2;yy+=4){box(scene,x,yy,z-d/2-.015,w*.78,.75,.035,windowMat)}}}}
+for(let x=-380;x<=380;x+=24){for(let z=-380;z<=380;z+=24){if(z>-265&&z<-95)continue;if(x>125&&x<315&&z<-190&&z>-330)continue;if(Math.abs(x%48)<11||Math.abs(z%48)<11)continue;if(Math.abs(x)<28&&Math.abs(z)<28)continue;const h=8+Math.random()*Math.random()*43,w=11+Math.random()*7,d=11+Math.random()*7;box(scene,x,h/2-.12,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)]);collisionBuildings.push({x,z,halfW:w/2+1.25,halfD:d/2+2.4});if(h>25){const roof=box(scene,x,h+.05,z,w*.35,.18,d*.35,mat(0x4c5c66));roof.castShadow=false}
+// Repeated windows on all four facades, with visible frames.
+const facadeGlass=new THREE.MeshStandardMaterial({color:h>20?0x3f7188:0x315063,metalness:.18,roughness:.22,emissive:0x10232c,emissiveIntensity:.18});
+const frameMat=mat(0x26343d);
+for(let yy=2.8;yy<h-1.5;yy+=3.2){for(let xx=-w*.34;xx<=w*.34;xx+=2.8){
+for(const side of [-1,1]){box(scene,x+xx,yy,z+side*(d/2+.025),1.55,1.15,.055,facadeGlass);box(scene,x+xx,yy-.62,z+side*(d/2+.055),1.68,.09,.07,frameMat)}
+}
+for(let zz=-d*.32;zz<=d*.32;zz+=2.8){for(const side of [-1,1]){box(scene,x+side*(w/2+.025),yy,z+zz,.055,1.15,1.55,facadeGlass);box(scene,x+side*(w/2+.055),yy-.62,z+zz,.07,.09,1.68,frameMat)}}
+}
+}}
 
 // Third-person player avatar with articulated limbs for walk/run animation.
 const avatar=new THREE.Group();scene.add(avatar);
@@ -94,7 +102,21 @@ function makeInteractiveBuilding(x,z,name,accent,kind){
 }
 makeInteractiveBuilding(27,38,'Auto Workshop',0x19a7a1,'garage');
 makeInteractiveBuilding(-27,38,'Vehicle Dealership',0x3276d2,'dealership');
-const treeMat=mat(0x37674c),trunkMat=mat(0x69513b);for(let i=0;i<130;i++){let x=(Math.random()-.5)*760,z=(Math.random()-.5)*760;if(Math.abs(x%48)<10||Math.abs(z%48)<10)continue;box(scene,x,.9,z,.5,1.8,.5,trunkMat);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5+Math.random(),8,7),treeMat);crown.position.set(x,2.5,z);crown.castShadow=true;scene.add(crown)}
+const treeMat=mat(0x37674c),trunkMat=mat(0x69513b);
+for(let i=0;i<130;i++){let x=(Math.random()-.5)*760,z=(Math.random()-.5)*760;
+// Keep trees away from the full width of every road, not just exact grid coordinates.
+if(Math.abs(x-Math.round(x/48)*48)<9.5||Math.abs(z-Math.round(z/48)*48)<9.5)continue;
+// Leave the central water gardens clear.
+if(Math.abs(x)<34&&Math.abs(z)<34)continue;
+box(scene,x,.9,z,.5,1.8,.5,trunkMat);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5+Math.random(),8,7),treeMat);crown.position.set(x,2.5,z);crown.castShadow=true;scene.add(crown)}
+// Small landscaped water gardens replace patches of grass in the central district.
+const pondWater=new THREE.MeshStandardMaterial({color:0x258db7,roughness:.2,metalness:.12,transparent:true,opacity:.96});
+const pondRim=mat(0xb5c6bd);
+for(const p of [{x:19,z:19,w:13,d:9},{x:-19,z:19,w:10,d:13},{x:19,z:-19,w:10,d:12}]){
+box(scene,p.x,-.015,p.z,p.w+.9,.18,p.d+.9,pondRim);
+const pond=new THREE.Mesh(new THREE.PlaneGeometry(p.w,p.d),pondWater);pond.rotation.x=-Math.PI/2;pond.position.set(p.x,.09,p.z);scene.add(pond);
+for(let n=0;n<4;n++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.1+n*.55,.025,4,28),new THREE.MeshBasicMaterial({color:0x9de8f2,transparent:true,opacity:.45}));ripple.rotation.x=Math.PI/2;ripple.position.set(p.x+(n%2?1:-1),.105,p.z+(n%3-1)*.65);ripple.scale.set(1.2,.7,1);scene.add(ripple)}
+}
 // Detailed fictional coupe with a real-world automotive silhouette (no copied brand design).
 const car=new THREE.Group();scene.add(car);
 const paint=new THREE.MeshStandardMaterial({color:0xe33d35,metalness:.62,roughness:.24});
