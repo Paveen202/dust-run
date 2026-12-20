@@ -46,13 +46,18 @@ const groundMat=mat(0x718b69),roadMat=mat(0x303944),sideMat=mat(0xb4b8b5),lineMa
 function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(900,900),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.16;floor.receiveShadow=true;scene.add(floor);
 // City grid with open streets and skyline; scenery only, deliberately no NPCs or traffic.
-for(let k=-3;k<=3;k++){const z=k*48;box(scene,0,-.09,z,850,.18,13,roadMat);box(scene,0,.015,z-6.2,850,.025,.22,lineMat);box(scene,0,.015,z+6.2,850,.025,.22,lineMat);for(let x=-410;x<410;x+=17)box(scene,x,.018,z,8,.025,.12,lineMat)}
-for(let k=-3;k<=3;k++){const x=k*48;box(scene,x,-.08,0,13,.18,850,roadMat);box(scene,x-6.2,.015,0,.22,.025,850,lineMat);box(scene,x+6.2,.015,0,.22,.025,850,lineMat)}
+// Streets are built as separate block-front segments instead of one endless strip behind every lot.
+for(let k=-8;k<=8;k++){const z=k*48;for(let seg=-8;seg<8;seg++){const x=seg*48+24;box(scene,x,-.09,z,46,.18,13,roadMat);box(scene,x,.015,z-6.2,46,.025,.22,lineMat);box(scene,x,.015,z+6.2,46,.025,.22,lineMat);for(let dx=-18;dx<20;dx+=17)box(scene,x+dx,.018,z,8,.025,.12,lineMat)}}
+for(let k=-8;k<=8;k++){const x=k*48;for(let seg=-8;seg<8;seg++){const z=seg*48+24;box(scene,x,-.08,z,13,.18,46,roadMat);box(scene,x-6.2,.015,z,.22,.025,46,lineMat);box(scene,x+6.2,.015,z,.22,.025,46,lineMat)}}
 const buildingMats=[0x8798a4,0xc2b9a6,0x637e91,0xd0d1c9,0x687b83,0x9dabb3].map(c=>mat(c));
 const collisionBuildings=[];
 const pendingCommercialBuildings=[];
 for(let x=-380;x<=380;x+=24){for(let z=-380;z<=380;z+=24){if(z>-265&&z<-95)continue;if(x>125&&x<315&&z<-190&&z>-330)continue;if(Math.abs(x%48)<11||Math.abs(z%48)<11)continue;if(Math.abs(x)<28&&Math.abs(z)<28)continue;
-const h=8+Math.random()*Math.random()*43,w=11+Math.random()*7,d=11+Math.random()*7;const isHouse=h<12.5;const isCommercial=!isHouse&&h>17;
+// Residential districts live on the outer edges; the central blocks stay commercial/urban.
+const residentialDistrict=(Math.abs(x)>145||z>145||z< -285);
+const h=residentialDistrict?(7.5+Math.random()*4.5):(15+Math.random()*Math.random()*38);
+const w=residentialDistrict?(9+Math.random()*3):(11+Math.random()*7),d=residentialDistrict?(9+Math.random()*3):(11+Math.random()*7);
+const isHouse=residentialDistrict;const isCommercial=!isHouse&&h>17;
 box(scene,x,h/2-.12,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)]);collisionBuildings.push({x,z,halfW:w/2+1.25,halfD:d/2+2.4});
 if(isHouse){const roofMat=mat([0x59453b,0x7b3e32,0x39444e,0x6a6254][Math.floor(Math.random()*4)]);const roofAngle=Math.atan2(d*.38,d/2);
 const roofA=box(scene,x,h+.45,z-d*.22,w*1.12,.32,d*.72,roofMat);roofA.rotation.x=-roofAngle;
