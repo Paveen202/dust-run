@@ -25,15 +25,29 @@
 <div class="panel" id="panel"><button class="close" onclick="closePanel()">✕</button><div id="panelContent"></div></div><div class="toast" id="toast"></div><div class="footer">EARLY PLAYABLE PROTOTYPE · Online multiplayer is not connected yet</div>
 <script type="module">
 let THREE;
-try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-} catch (firstError) {
+async function loadThreeWithTimeout(url, timeoutMs=8000) {
+  return await Promise.race([
+    import(url),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('CDN load timed out: '+url)), timeoutMs))
+  ]);
+}
+const engineCDNs = [
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+  'https://unpkg.com/three@0.160.0/build/three.module.js',
+  'https://esm.sh/three@0.160.0'
+];
+let engineError;
+for (const engineURL of engineCDNs) {
   try {
-    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
-  } catch (secondError) {
-    document.body.innerHTML = '<div style="font:16px system-ui;padding:28px;color:white;background:#101923;min-height:100vh"><h1>Torque Town could not load</h1><p>The 3D engine could not be downloaded. Check your internet connection and reload this page.</p><p style="color:#9fb1c3">If you are using an in-app browser, try opening the game in Safari or Chrome.</p></div>';
-    throw secondError;
+    THREE = await loadThreeWithTimeout(engineURL);
+    break;
+  } catch (error) {
+    engineError = error;
   }
+}
+if (!THREE) {
+  document.body.innerHTML = '<div style="font:16px system-ui;padding:28px;color:white;background:#101923;min-height:100vh"><h1>Torque Town could not load</h1><p>The 3D engine could not be downloaded from the available CDNs. Check your internet connection, then reload.</p><p style="color:#9fb1c3">If you opened this inside another app, try opening the game directly in Safari or Chrome.</p><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:10px;background:#69e5ff;color:#101923;font-weight:700">Reload game</button></div>';
+  throw engineError;
 }
 try {
 const mount=document.querySelector('#game');
