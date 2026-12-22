@@ -57,6 +57,7 @@ const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-pe
 scene.add(new THREE.HemisphereLight(0xd8efff,0x59634e,2.1));const sun=new THREE.DirectionalLight(0xfff0d2,3);sun.position.set(-70,110,45);sun.castShadow=false;scene.add(sun);
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const groundMat=mat(0x718b69),roadMat=mat(0x303944),sideMat=mat(0xb4b8b5),lineMat=mat(0xf5f0d7),concreteMat=mat(0x8c989d),glassMat=new THREE.MeshStandardMaterial({color:0x193446,roughness:.22,metalness:.25}),rubber=mat(0x14191e),rim=mat(0xaebbc3,.28,.8);
+const chromeMat=mat(0xaebbc3,.24,.8);
 function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m}
 // Procedural asphalt grain adds surface detail without downloading large texture files.
 const asphaltCanvas=document.createElement('canvas');asphaltCanvas.width=256;asphaltCanvas.height=256;const asphaltCtx=asphaltCanvas.getContext('2d');asphaltCtx.fillStyle='#30363b';asphaltCtx.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const shade=30+Math.floor(Math.random()*48);asphaltCtx.fillStyle='rgba('+shade+','+shade+','+shade+',0.34)';const size=Math.random()*1.8+.3;asphaltCtx.fillRect(Math.random()*256,Math.random()*256,size,size)}const asphaltTexture=new THREE.CanvasTexture(asphaltCanvas);asphaltTexture.wrapS=THREE.RepeatWrapping;asphaltTexture.wrapT=THREE.RepeatWrapping;asphaltTexture.repeat.set(3,1);asphaltTexture.colorSpace=THREE.SRGBColorSpace;roadMat.map=asphaltTexture;roadMat.color.setHex(0xffffff);roadMat.roughness=.96;roadMat.needsUpdate=true;
@@ -182,7 +183,7 @@ for(let n=0;n<4;n++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.1+n*.
 // Detailed fictional coupe with a real-world automotive silhouette (no copied brand design).
 const car=new THREE.Group();scene.add(car);
 const paint=new THREE.MeshStandardMaterial({color:0xe33d35,metalness:.62,roughness:.24});
-const trimMat=mat(0x202830,.34,.35),chromeMat=mat(0xaebbc3,.24,.8),lampMat=new THREE.MeshStandardMaterial({color:0xfff3d1,emissive:0x554a2c,roughness:.22}),tailMat=new THREE.MeshStandardMaterial({color:0xff3030,emissive:0x5b0808,roughness:.25});
+const trimMat=mat(0x202830,.34,.35),lampMat=new THREE.MeshStandardMaterial({color:0xfff3d1,emissive:0x554a2c,roughness:.22}),tailMat=new THREE.MeshStandardMaterial({color:0xff3030,emissive:0x5b0808,roughness:.25});
 function panelShape(points,material,y,depth=.025){const sh=new THREE.Shape();sh.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)sh.lineTo(points[i][0],points[i][1]);sh.closePath();const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.035});const m=new THREE.Mesh(g,material);m.rotation.x=Math.PI/2;m.position.y=y;m.castShadow=true;m.receiveShadow=true;car.add(m);return m}
 const bodyOutline=[[-.56,-2.2],[.56,-2.2],[.82,-1.72],[.99,-.8],[1.02,.95],[.88,1.7],[.62,2.13],[-.62,2.13],[-.88,1.7],[-1.02,.95],[-.99,-.8],[-.82,-1.72]];
 panelShape(bodyOutline,paint,.72,.48);
