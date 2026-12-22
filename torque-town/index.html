@@ -65,6 +65,19 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(900,900),groundMat);floor.rot
 // Streets are built as separate block-front segments instead of one endless strip behind every lot.
 for(let k=-8;k<=8;k++){const z=k*48;for(let seg=-8;seg<8;seg++){const x=seg*48+24;box(scene,x,-.09,z,48,.18,13,roadMat);box(scene,x,.015,z-6.2,48,.025,.22,lineMat);box(scene,x,.015,z+6.2,48,.025,.22,lineMat);for(let dx=-18;dx<20;dx+=17)box(scene,x+dx,.018,z,8,.025,.12,lineMat)}}
 for(let k=-8;k<=8;k++){const x=k*48;for(let seg=-8;seg<8;seg++){const z=seg*48+24;box(scene,x,-.08,z,13,.18,48,roadMat);box(scene,x-6.2,.015,z,.22,.025,48,lineMat);box(scene,x+6.2,.015,z,.22,.025,48,lineMat)}}
+// Four-lane outer highways connect the city edges, with lane markings and safety barriers.
+for(const z of [-324,324]){
+  box(scene,0,-.035,z,820,.22,20,roadMat);
+  box(scene,0,.012,z-8.1,820,.035,.24,lineMat);box(scene,0,.012,z+8.1,820,.035,.24,lineMat);
+  for(let x=-400;x<410;x+=24)box(scene,x,.014,z,12,.035,.16,lineMat);
+  for(const side of [-1,1]){box(scene,0,.32,z+side*10.3,820,.58,.32,concreteMat);box(scene,0,.64,z+side*10.3,820,.08,.36,chromeMat)}
+}
+for(const x of [-324,324]){
+  box(scene,x,-.035,0,20,.22,820,roadMat);
+  box(scene,x-8.1,.012,0,.24,.035,820,lineMat);box(scene,x+8.1,.012,0,.24,.035,820,lineMat);
+  for(let z=-400;z<410;z+=24)box(scene,x,.014,z,.16,.035,12,lineMat);
+  for(const side of [-1,1]){box(scene,x+side*10.3,.32,0,.32,.58,820,concreteMat);box(scene,x+side*10.3,.64,0,.36,.08,820,chromeMat)}
+}
 // Solid asphalt junction pads cover every crossroad seam so intersections cannot show grass gaps.
 for(let ix=-8;ix<=8;ix++){for(let iz=-8;iz<=8;iz++)box(scene,ix*48,-.065,iz*48,13.15,.13,13.15,roadMat)}
 const buildingMats=[0x8798a4,0xc2b9a6,0x637e91,0xd0d1c9,0x687b83,0x9dabb3].map(c=>mat(c));
@@ -75,11 +88,13 @@ let ownedHouses=[];try{ownedHouses=JSON.parse(localStorage.getItem('ttOwnedHouse
 let houseStyles={};try{houseStyles=JSON.parse(localStorage.getItem('ttHouseStyles')||'{}')}catch{}
 let ownedBusinesses=[];try{ownedBusinesses=JSON.parse(localStorage.getItem('ttOwnedBusinesses')||'[]')}catch{}
 let businessLevels={};try{businessLevels=JSON.parse(localStorage.getItem('ttBusinessLevels')||'{}')}catch{}
-for(let x=-360;x<=360;x+=24){for(let z=-360;z<=360;z+=24){if(z>-265&&z<-95)continue;if(x>125&&x<315&&z<-190&&z>-330)continue;if(Math.abs(x%48)<11||Math.abs(z%48)<11)continue;if(Math.abs(x)<28&&Math.abs(z)<28)continue;if([[27,38],[-27,38],[75,38],[-75,38],[75,-75]].some(([sx,sz])=>Math.hypot(x-sx,z-sz)<20))continue;
-// Residential districts live on the outer edges; the central blocks stay commercial/urban.
+for(let x=-360;x<=360;x+=12){for(let z=-360;z<=360;z+=12){if(z>-265&&z<-95)continue;if(x>125&&x<315&&z<-190&&z>-330)continue;if(Math.abs(x%48)<11||Math.abs(z%48)<11)continue;if(Math.abs(Math.abs(x)-324)<23||Math.abs(Math.abs(z)-324)<23)continue;if(Math.abs(x)<28&&Math.abs(z)<28)continue;if([[27,38],[-27,38],[75,38],[-75,38],[75,-75]].some(([sx,sz])=>Math.hypot(x-sx,z-sz)<20))continue;
+// Residential streets use tightly packed homes; the downtown core gets a denser tower grid.
 const residentialDistrict=(Math.abs(x)>145||z>145||z< -285);
+const downtownCore=Math.abs(x)<132&&Math.abs(z)<132;
+if(!residentialDistrict&&!downtownCore&&(Math.abs(x%48)!==24||Math.abs(z%48)!==24))continue;
 const h=residentialDistrict?(7.5+Math.random()*4.5):(15+Math.random()*Math.random()*38);
-const w=residentialDistrict?(9+Math.random()*3):(11+Math.random()*7),d=residentialDistrict?(9+Math.random()*3):(11+Math.random()*7);
+const w=residentialDistrict?11.05:(downtownCore?11.05:(11+Math.random()*7)),d=residentialDistrict?11.05:(downtownCore?11.05:(11+Math.random()*7));
 const isHouse=residentialDistrict;const isCommercial=!isHouse&&h>17;
 const buildingBody=box(scene,x,h/2-.12,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)].clone());collisionBuildings.push({x,z,halfW:w/2+1.25,halfD:d/2+2.4});if(isHouse){const key=x+'_'+z;if(houseStyles[key])buildingBody.material.color.setHex(houseStyles[key]);houseBuildings.push({x,z,w,d,key,body:buildingBody,price:Math.round(85000+(Math.abs(x)+Math.abs(z))*180)});const doorMat=mat(0x553a2b,.65,0);box(scene,x,1.22,z-d/2-.09,1.05,2.35,.14,doorMat);box(scene,x+.34,1.2,z-d/2-.18,.07,.07,.05,mat(0xd9bb70,.3,.7));box(scene,x, .12,z-d/2-.32,1.5,.24,.7,concreteMat);}
 if(isHouse){const roofMat=mat([0x59453b,0x7b3e32,0x39444e,0x6a6254][Math.floor(Math.random()*4)]);const roofAngle=Math.atan2(d*.38,d/2);
@@ -89,7 +104,7 @@ box(scene,x,h+.12,z,w*1.13,.22,d*1.08,roofMat);
 }else if(h>25){const roof=box(scene,x,h+.05,z,w*.35,.18,d*.35,mat(0x4c5c66));roof.castShadow=false}
 // Windows on all four sides.
 const facadeGlass=new THREE.MeshStandardMaterial({color:h>20?0x3f7188:0x315063,metalness:.18,roughness:.22,emissive:0x10232c,emissiveIntensity:.18});const frameMat=mat(0x26343d);
-for(let yy=2.8;yy<h-1.5;yy+=3.2){for(let xx=-w*.34;xx<=w*.34;xx+=2.8){for(const side of [-1,1]){box(scene,x+xx,yy,z+side*(d/2+.025),1.55,1.15,.055,facadeGlass);box(scene,x+xx,yy-.62,z+side*(d/2+.055),1.68,.09,.07,frameMat)}}
+for(let yy=2.8;yy<h-1.5;yy+=(isHouse||downtownCore?5.2:3.2)){for(let xx=-w*.34;xx<=w*.34;xx+=2.8){for(const side of [-1,1]){box(scene,x+xx,yy,z+side*(d/2+.025),1.55,1.15,.055,facadeGlass);box(scene,x+xx,yy-.62,z+side*(d/2+.055),1.68,.09,.07,frameMat)}}
 for(let zz=-d*.32;zz<=d*.32;zz+=2.8){for(const side of [-1,1]){box(scene,x+side*(w/2+.025),yy,z+zz,.055,1.15,1.55,facadeGlass);box(scene,x+side*(w/2+.055),yy-.62,z+zz,.07,.09,1.68,frameMat)}}}
 if(isCommercial&&Math.random()<.72){const shopNames=['MARKET','CAFE','CITY BANK','TECH STORE','FASHION','SUPERMARKET','MOTOR HUB','BOOKS & MORE'];const shopName=shopNames[Math.floor(Math.random()*shopNames.length)];const accent=[0x19a7a1,0x3276d2,0xd66a38,0x8d55b7,0xc49a25][Math.floor(Math.random()*5)];const signY=Math.min(h-2.2,5.2);
 box(scene,x,signY,z-d/2-.16,Math.min(w*.9,10),1.15,.18,mat(accent));const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const sc=signCanvas.getContext('2d');sc.fillStyle='#'+accent.toString(16).padStart(6,'0');sc.fillRect(0,0,512,128);sc.fillStyle='#fff';sc.font='bold 42px Arial';sc.textAlign='center';sc.textBaseline='middle';sc.fillText(shopName,256,65);const signTex=new THREE.CanvasTexture(signCanvas);const signFace=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.88,9.7),.9),new THREE.MeshBasicMaterial({map:signTex}));signFace.position.set(x,signY,z-d/2-.265);scene.add(signFace);pendingCommercialBuildings.push({x,z,name:shopName,kind:'commercial',radius:13});}
