@@ -94,7 +94,7 @@ const residentialDistrict=(Math.abs(x)>145||z>145||z< -285);
 const downtownCore=Math.abs(x)<132&&Math.abs(z)<132;
 if(!residentialDistrict&&!downtownCore&&(Math.abs(x%48)!==24||Math.abs(z%48)!==24))continue;
 const h=residentialDistrict?(7.5+Math.random()*4.5):(15+Math.random()*Math.random()*38);
-const w=residentialDistrict?42:(downtownCore?41:(11+Math.random()*7)),d=residentialDistrict?42:(downtownCore?41:(11+Math.random()*7));
+const w=residentialDistrict?32:(downtownCore?32:(11+Math.random()*7)),d=residentialDistrict?32:(downtownCore?32:(11+Math.random()*7));
 const isHouse=residentialDistrict;const isCommercial=!isHouse&&h>17;
 const buildingBody=box(scene,x,h/2-.12,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)].clone());collisionBuildings.push({x,z,halfW:w/2+1.25,halfD:d/2+2.4});if(isHouse){const key=x+'_'+z;if(houseStyles[key])buildingBody.material.color.setHex(houseStyles[key]);houseBuildings.push({x,z,w,d,key,body:buildingBody,price:Math.round(85000+(Math.abs(x)+Math.abs(z))*180)});const doorMat=mat(0x553a2b,.65,0);box(scene,x,1.22,z-d/2-.09,1.05,2.35,.14,doorMat);box(scene,x+.34,1.2,z-d/2-.18,.07,.07,.05,mat(0xd9bb70,.3,.7));box(scene,x, .12,z-d/2-.32,1.5,.24,.7,concreteMat);}
 if(isHouse){const roofMat=mat([0x59453b,0x7b3e32,0x39444e,0x6a6254][Math.floor(Math.random()*4)]);const roofAngle=Math.atan2(d*.38,d/2);
@@ -104,7 +104,7 @@ box(scene,x,h+.12,z,w*1.13,.22,d*1.08,roofMat);
 }else if(h>25){const roof=box(scene,x,h+.05,z,w*.35,.18,d*.35,mat(0x4c5c66));roof.castShadow=false}
 // Windows on all four sides.
 const facadeGlass=new THREE.MeshStandardMaterial({color:h>20?0x3f7188:0x315063,metalness:.18,roughness:.22,emissive:0x10232c,emissiveIntensity:.18});const frameMat=mat(0x26343d);
-for(let yy=2.8;yy<h-1.5;yy+=(isHouse||downtownCore?7.5:3.2)){for(let xx=-w*.34;xx<=w*.34;xx+=(isHouse||downtownCore?5.6:2.8)){for(const side of [-1,1]){box(scene,x+xx,yy,z+side*(d/2+.025),1.55,1.15,.055,facadeGlass);box(scene,x+xx,yy-.62,z+side*(d/2+.055),1.68,.09,.07,frameMat)}}
+for(let yy=2.8;yy<h-1.5;yy+=(isHouse||downtownCore?9:4.8)){for(let xx=-w*.34;xx<=w*.34;xx+=(isHouse||downtownCore?8:4.2)){for(const side of [-1,1]){box(scene,x+xx,yy,z+side*(d/2+.025),1.55,1.15,.055,facadeGlass);box(scene,x+xx,yy-.62,z+side*(d/2+.055),1.68,.09,.07,frameMat)}}
 for(let zz=-d*.32;zz<=d*.32;zz+=2.8){for(const side of [-1,1]){box(scene,x+side*(w/2+.025),yy,z+zz,.055,1.15,1.55,facadeGlass);box(scene,x+side*(w/2+.055),yy-.62,z+zz,.07,.09,1.68,frameMat)}}}
 if(isCommercial&&Math.random()<.72){const shopNames=['MARKET','CAFE','CITY BANK','TECH STORE','FASHION','SUPERMARKET','MOTOR HUB','BOOKS & MORE'];const shopName=shopNames[Math.floor(Math.random()*shopNames.length)];const accent=[0x19a7a1,0x3276d2,0xd66a38,0x8d55b7,0xc49a25][Math.floor(Math.random()*5)];const signY=Math.min(h-2.2,5.2);
 box(scene,x,signY,z-d/2-.16,Math.min(w*.9,10),1.15,.18,mat(accent));const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const sc=signCanvas.getContext('2d');sc.fillStyle='#'+accent.toString(16).padStart(6,'0');sc.fillRect(0,0,512,128);sc.fillStyle='#fff';sc.font='bold 42px Arial';sc.textAlign='center';sc.textBaseline='middle';sc.fillText(shopName,256,65);const signTex=new THREE.CanvasTexture(signCanvas);const signFace=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.88,9.7),.9),new THREE.MeshBasicMaterial({map:signTex}));signFace.position.set(x,signY,z-d/2-.265);scene.add(signFace);pendingCommercialBuildings.push({x,z,name:shopName,kind:'commercial',radius:13});}
@@ -157,6 +157,15 @@ makeInteractiveBuilding(-75,38,'Coastal Auto Care',0x287bce,'repairShop');
 makeInteractiveBuilding(75,-75,'Metro Motor Works',0x4a9b70,'repairShop');
 const treeMat=mat(0x37674c),trunkMat=mat(0x69513b);
 for(let i=0;i<130;i++){let x=(Math.random()-.5)*760,z=(Math.random()-.5)*760;
+// Small green courtyards in block corners: trees fill leftover space without blocking roads.
+for(let tx=-336;tx<=336;tx+=48){for(let tz=-336;tz<=336;tz+=48){
+  if(Math.abs(tx)<30&&Math.abs(tz)<30)continue;
+  if(tz>-265&&tz<-95)continue;
+  if(tx>125&&tx<315&&tz<-190&&tz>-330)continue;
+  if(Math.abs(tx)>310||Math.abs(tz)>310)continue;
+  const lotTree=(x,z,scale=1)=>{const trunk=box(scene,x,.9,z,.42*scale,1.8*scale,.42*scale,trunkMat);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25*scale,7,6),treeMat);crown.position.set(x,2.25*scale,z);crown.castShadow=false;scene.add(crown)};
+  lotTree(tx+14,tz+14,.82);
+}}
 // Keep trees away from the full width of every road, not just exact grid coordinates.
 if(Math.abs(x-Math.round(x/48)*48)<9.5||Math.abs(z-Math.round(z/48)*48)<9.5)continue;
 // Leave the central water gardens clear.
