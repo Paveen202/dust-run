@@ -265,6 +265,12 @@ if(state.paused){state.last=ts;requestAnimationFrame(loop);return}
 const canvas=document.getElementById('sea');if(!canvas){state.running=false;return}
 const ctx=canvas.getContext('2d');const dt=Math.min(((ts-state.last)||16)/16,2);state.last=ts;
 drawScene(ctx);
+// Once a collision starts, hide the player and enemy vehicles so only the explosion remains.
+if(state.collisionAt){
+ drawExplosion(ctx,state.collisionX,state.collisionY,ts);
+ if(ts-state.collisionAt>900){finish(false);return}
+ requestAnimationFrame(loop);return;
+}
 const k=state.keys,p=state.player,speed=2.8*dt;
  if((state.fireHeld||k[' '])&&ts-(state.lastAutoFire||0)>=180){fire();state.lastAutoFire=ts;}
 if(k.ArrowLeft||k.a||k.A)p.x-=speed;if(k.ArrowRight||k.d||k.D)p.x+=speed;if(k.ArrowUp||k.w||k.W)p.y-=speed;if(k.ArrowDown||k.s||k.S)p.y+=speed;
@@ -277,7 +283,6 @@ if(e.ally&&e.x>655){e.x=700;e.hp=0}
 drawPixelVehicle(ctx,e.type,e.x,e.y,!e.ally);
 if(!e.ally&&!state.collisionAt&&Math.abs(e.x-p.x)<27&&Math.abs(e.y-p.y)<21){state.collisionAt=ts;state.collisionX=(e.x+p.x)/2;state.collisionY=(e.y+p.y)/2;message('CRASH! BOOM! VEHICLE DESTROYED!')}
 });
-if(state.collisionAt){drawExplosion(ctx,state.collisionX,state.collisionY,ts);if(ts-state.collisionAt>900){finish(false);return}requestAnimationFrame(loop);return}
 if(state.gameOver)return;
 state.shots.forEach(s=>{
 s.x+=s.vx*dt;ctx.fillStyle='#d7e8a4';ctx.fillRect(s.x,s.y,9,4);
