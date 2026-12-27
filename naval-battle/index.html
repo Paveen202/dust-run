@@ -70,7 +70,14 @@ types.forEach((type,i)=>state.enemies.push({type,x:440+(i%3)*80,y:45+(i*61)%300,
 battleScreen();state.running=true;state.last=0;requestAnimationFrame(loop);
 }
 function battleScreen(){
-screen.innerHTML='<div class="hud"><span>'+state.area+' THEATRE</span><span>HULL <b id="hp">100</b>% · SCORE <b id="score">0</b> · COINS <b id="coins">'+state.coins+'</b> ◉</span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:180px"><p class="help">Move with WASD / arrows. SPACE or FIRE attacks. Avoid enemy vehicles.</p>'+btn('FIRE','fire')+btn('PLANES','planes',true)+btn('SUBMARINES','subs',true)+btn('HELICOPTERS','helis',true)+btn('CHANGE WEAPON','battle-weapons',true)+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">MISSION ACTIVE — DESTROY THE ENEMY UNITS. COLLISIONS ARE DEADLY.</div>';
+let deployment='';
+if(state.area==='SEA'||state.area==='WATER'){
+ deployment=btn('PLANES','planes',true)+btn('SUBMARINES','subs',true)+btn('HELICOPTERS','helis',true);
+}else if(state.area==='AIR'){
+ deployment=btn('PLANES','planes',true)+btn('HELICOPTERS','helis',true);
+}
+let domainHint=state.area==='LAND'?'LAND BATTLE: TANKS AND TANK WEAPONS ONLY.':state.area==='AIR'?'AIR BATTLE: FIGHTER JETS AND HELICOPTERS.': 'NAVAL BATTLE: SHIPS, SUBMARINES AND CARRIER SUPPORT.';
+screen.innerHTML='<div class="hud"><span>'+state.area+' THEATRE</span><span>HULL <b id="hp">100</b>% · SCORE <b id="score">0</b> · COINS <b id="coins">'+state.coins+'</b> ◉</span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:180px"><p class="help">Move with WASD / arrows. SPACE or FIRE attacks. '+domainHint+' Avoid enemy vehicles.</p>'+btn('FIRE','fire')+deployment+btn('CHANGE WEAPON','battle-weapons',true)+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">MISSION ACTIVE — DESTROY THE ENEMY UNITS. COLLISIONS ARE DEADLY.</div>';
 }
 function drawPixelVehicle(ctx,type,x,y,enemy){
 ctx.save();ctx.translate(Math.round(x),Math.round(y));
