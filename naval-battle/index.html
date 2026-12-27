@@ -29,12 +29,12 @@ const COIN_KEY='greenWarsCoins';
 const weapons=[
 {name:'NAVAL CANNONS',cost:0,kind:'shot'},
 {name:'TORPEDOES',cost:0,kind:'torpedo'},
-{name:'AIR WEAPONS',cost:40,kind:'air'},
-{name:'TANK WEAPONS',cost:35,kind:'tank'},
+{name:'AIR WEAPONS',cost:0,kind:'air'},
+{name:'TANK WEAPONS',cost:0,kind:'tank'},
 {name:'HELICOPTER WEAPONS',cost:45,kind:'heli'},
 {name:'DEFENSIVE SHIELDS',cost:60,kind:'shield'}
 ];
-let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TORPEDOES'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,collisionAt:0,collisionX:0,collisionY:0};
+let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TORPEDOES','TANK WEAPONS','AIR WEAPONS'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,collisionAt:0,collisionX:0,collisionY:0};
 const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper:'#d7e8a4'};
 function btn(label,action,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+action+'">'+label+'</button>'}
 function saveCoins(){localStorage.setItem(COIN_KEY,String(state.coins))}
