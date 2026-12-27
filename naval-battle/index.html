@@ -31,13 +31,29 @@ const weapons=[
 {name:'TORPEDOES',cost:30,kind:'torpedo'},
 {name:'DEPTH CHARGES',cost:25,kind:'charge'},
 {name:'NAVAL MISSILES',cost:45,kind:'missile'},
+{name:'HOMING TORPEDOES',cost:40,kind:'torpedo'},
+{name:'SEA MINES',cost:25,kind:'mine'},
+{name:'RAPID-FIRE GUNS',cost:35,kind:'rapid'},
+{name:'LONG-RANGE SHELLS',cost:40,kind:'shell'},
+{name:'SONAR DISRUPTOR',cost:30,kind:'sonar'},
 {name:'AIR WEAPONS',cost:0,kind:'air'},
 {name:'AIR-TO-AIR MISSILES',cost:35,kind:'missile'},
 {name:'PRECISION ROCKETS',cost:45,kind:'rocket'},
+{name:'HELICOPTER WEAPONS',cost:40,kind:'heli'},
+{name:'FLAK BURST',cost:30,kind:'flak'},
+{name:'GUIDED MISSILES',cost:50,kind:'missile'},
+{name:'RAPID-FIRE CANNON',cost:35,kind:'rapid'},
+{name:'DIVE BOMBS',cost:40,kind:'bomb'},
+{name:'COUNTERMEASURE FLARES',cost:25,kind:'flare'},
 {name:'TANK WEAPONS',cost:0,kind:'tank'},
 {name:'HEAVY TANK SHELLS',cost:30,kind:'shell'},
 {name:'TANK ROCKETS',cost:40,kind:'rocket'},
-{name:'HELICOPTER WEAPONS',cost:40,kind:'heli'},
+{name:'ARMOR-PIERCING ROUNDS',cost:35,kind:'ap'},
+{name:'LAND MINES',cost:25,kind:'mine'},
+{name:'GUIDED ANTI-TANK MISSILES',cost:50,kind:'missile'},
+{name:'BURST CANNON',cost:45,kind:'rapid'},
+{name:'SIEGE SHELLS',cost:55,kind:'shell'},
+{name:'SMOKE SCREEN',cost:20,kind:'smoke'},
 {name:'DEFENSIVE SHIELDS',cost:60,kind:'shield'}
 ];
 let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TANK WEAPONS','AIR WEAPONS'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,collisionAt:0,collisionX:0,collisionY:0};
@@ -53,7 +69,7 @@ state.running=false;state.inBattle=false;
 screen.innerHTML='<div class="panel"><h3>SELECT YOUR BATTLEFIELD</h3><div class="buttons">'+btn('LAND — TANKS','area-LAND')+btn('SEA — SHIPS & SUBS','area-SEA')+btn('AIR — JETS & HELICOPTERS','area-AIR')+btn('WATER — NAVAL BATTLE','area-WATER')+'</div><p class="help">Choose a domain. Your starting vehicles and enemy fleet will match it.</p>'+btn('BACK','menu',true)+'</div>';
 }
 function weaponsForArea(){
-const map={LAND:['TANK WEAPONS','HEAVY TANK SHELLS','TANK ROCKETS','DEFENSIVE SHIELDS'],SEA:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','DEFENSIVE SHIELDS'],WATER:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','DEFENSIVE SHIELDS'],AIR:['AIR WEAPONS','AIR-TO-AIR MISSILES','PRECISION ROCKETS','HELICOPTER WEAPONS','DEFENSIVE SHIELDS']};
+const map={LAND:['TANK WEAPONS','HEAVY TANK SHELLS','TANK ROCKETS','ARMOR-PIERCING ROUNDS','LAND MINES','GUIDED ANTI-TANK MISSILES','BURST CANNON','SIEGE SHELLS','SMOKE SCREEN','DEFENSIVE SHIELDS'],SEA:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','HOMING TORPEDOES','SEA MINES','RAPID-FIRE GUNS','LONG-RANGE SHELLS','SONAR DISRUPTOR','DEFENSIVE SHIELDS'],WATER:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','HOMING TORPEDOES','SEA MINES','RAPID-FIRE GUNS','LONG-RANGE SHELLS','SONAR DISRUPTOR','DEFENSIVE SHIELDS'],AIR:['AIR WEAPONS','AIR-TO-AIR MISSILES','PRECISION ROCKETS','HELICOPTER WEAPONS','FLAK BURST','GUIDED MISSILES','RAPID-FIRE CANNON','DIVE BOMBS','COUNTERMEASURE FLARES','DEFENSIVE SHIELDS']};
 return weapons.filter(w=>(map[state.area]||map.SEA).includes(w.name));
 }
 function setDefaultWeapon(){
