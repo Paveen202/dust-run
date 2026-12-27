@@ -126,6 +126,21 @@ let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TANK WEA
 const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper:'#d7e8a4'};
 function btn(label,action,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+action+'">'+label+'</button>'}
 function saveCoins(){localStorage.setItem(COIN_KEY,String(state.coins))}
+function ownedVehicleTypes(area=state.area){
+return VEHICLES.filter(v=>v.area===area&&state.ownedVehicles.includes(v.name)).filter((v,i,arr)=>arr.findIndex(x=>x.type===v.type)===i);
+}
+function changeVehicle(){
+if(!state.running||state.paused||state.gameOver)return;
+const options=ownedVehicleTypes(state.area);
+if(options.length<2){message('BUY AT LEAST TWO DIFFERENT VEHICLE TYPES IN THE '+state.area+' GARAGE TO SWITCH.');return}
+const current=state.selectedVehicles[state.area]||(state.area==='LAND'?state.selectedVehicle:state.area==='AIR'?'jet':'ship');
+const index=options.findIndex(v=>v.type===current);
+const next=options[(index+1)%options.length];
+state.selectedVehicles[state.area]=next.type;
+if(state.area==='LAND')state.selectedVehicle=next.type;
+localStorage.setItem('greenWarsSelectedVehicles',JSON.stringify(state.selectedVehicles));
+message('VEHICLE CHANGED: '+next.name+' — PRESS V OR TAP CHANGE VEHICLE TO CYCLE.');
+}
 function menu(){
 state.running=false;state.inBattle=false;
 screen.innerHTML='<section class="hero"><div class="shipart">~ ≋ ~ ≋ ~<br>▰▰ ▰▰ ▰▰<br>╱▰▰▰▰▰╲<br>~ ≋ ~ ≋ ~</div><h2>GREEN WARS</h2><div class="sub">RETRO COMMAND // 1989</div><p>Command your forces across land, sea, air and water.<br>Same original GREEN SEA graphics. New battles.</p>'+btn('START MISSION','select-area')+'</section><div class="panel"><h3>WAR CHEST</h3><div class="hud"><span>COINS: <b>'+state.coins+'</b> ◉</span><span>WIN MORE · LOSE LESS</span></div>'+btn('WEAPONS & EQUIPMENT','weapons',true)+'</div><div class="help">MOVE: ARROW KEYS / WASD · FIRE: SPACE OR FIRE BUTTON · Enemy vehicle collisions end the mission.</div>';
@@ -172,7 +187,7 @@ if(state.area==='SEA'||state.area==='WATER'){
  deployment=btn('PLANES','planes',true)+btn('HELICOPTERS','helis',true);
 }
 let domainHint=state.area==='LAND'?'LAND BATTLE: TANKS AND TANK WEAPONS ONLY.':state.area==='AIR'?'AIR BATTLE: FIGHTER JETS AND HELICOPTERS.': 'NAVAL BATTLE: SHIPS, SUBMARINES AND CARRIER SUPPORT.';
-screen.innerHTML='<div class="hud"><span>'+state.area+' THEATRE</span><span>HULL <b id="hp">100</b>% · SCORE <b id="score">0</b> · COINS <b id="coins">'+state.coins+'</b> ◉</span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:180px"><p class="help">Move with WASD / arrows. SPACE or FIRE attacks. '+domainHint+' Avoid enemy vehicles.</p>'+btn('FIRE','fire')+deployment+btn('CHANGE WEAPON','battle-weapons',true)+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">MISSION ACTIVE — DESTROY THE ENEMY UNITS. COLLISIONS ARE DEADLY.</div>';
+screen.innerHTML='<div class="hud"><span>'+state.area+' THEATRE</span><span>HULL <b id="hp">100</b>% · SCORE <b id="score">0</b> · COINS <b id="coins">'+state.coins+'</b> ◉</span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:180px"><p class="help">Move with WASD / arrows. SPACE or FIRE attacks. '+domainHint+' Avoid enemy vehicles.</p>'+btn('FIRE','fire')+deployment+(ownedVehicleTypes(state.area).length>=2?btn('CHANGE VEHICLE [V]','change-vehicle',true):'')+btn('CHANGE WEAPON','battle-weapons',true)+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">MISSION ACTIVE — DESTROY THE ENEMY UNITS. COLLISIONS ARE DEADLY.</div>';
 }
 function drawPixelVehicle(ctx,type,x,y,enemy){
 ctx.save();ctx.translate(Math.round(x),Math.round(y));
@@ -304,11 +319,11 @@ else if(act==='weapons')weaponsMenu(false);else if(act==='back-weapons'){if(stat
 else if(act.startsWith('weapon-')){state.weapon=act.slice(7).replace(/_/g,' ');if(state.inBattle){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else weaponsMenu(false)}
 else if(act.startsWith('buy-')){let name=act.slice(4).replace(/_/g,' '),w=weapons.find(v=>v.name===name);if(w&&state.coins>=w.cost){state.pendingPurchase=name;screen.insertAdjacentHTML('beforeend','<div class="purchase-overlay" role="dialog" aria-modal="true" aria-labelledby="purchase-title"><div class="purchase-dialog"><div class="sub">DMG-01 // ARMORY TERMINAL</div><h2 id="purchase-title">GREEN WARS</h2><p>CONFIRM WEAPON PURCHASE?</p><div class="purchase-name">'+name+'</div><div class="cost">COST: '+w.cost+' COINS ◉</div><p>Spend coins to unlock this equipment?</p><div class="purchase-actions">'+btn('CONFIRM BUY','confirm-purchase')+btn('CANCEL','cancel-purchase',true)+'</div></div></div>');}else{message('NOT ENOUGH COINS TO UNLOCK '+name);}}
 else if(act.startsWith('vehicle-buy-')){let type=act.slice('vehicle-buy-'.length),v=VEHICLES.find(v=>v.type===type);if(v&&state.coins>=v.cost){state.pendingVehicle=type;screen.insertAdjacentHTML('beforeend','<div class="purchase-overlay" role="dialog" aria-modal="true"><div class="purchase-dialog"><div class="sub">DMG-01 // '+v.area+' GARAGE</div><h2>GREEN WARS</h2><p>CONFIRM VEHICLE PURCHASE?</p><div class="purchase-name">'+v.name+'</div><div class="cost">COST: '+v.cost+' COINS ◉</div><p>QUANTITY: EXACTLY 1 VEHICLE</p><p>Add one '+v.name+' to your '+v.area+' fleet?</p><div class="purchase-actions">'+btn('BUY 1 VEHICLE','confirm-vehicle')+btn('CANCEL','cancel-purchase',true)+'</div></div></div>')}else{message('NOT ENOUGH COINS FOR '+(v?v.name:type))}}else if(act.startsWith('vehicle-select-')){let type=act.slice('vehicle-select-'.length),v=VEHICLES.find(v=>v.type===type);if(v&&v.area===state.area&&state.ownedVehicles.includes(v.name)){state.selectedVehicles[state.area]=type;if(state.area==='LAND')state.selectedVehicle=type;localStorage.setItem('greenWarsSelectedVehicles',JSON.stringify(state.selectedVehicles));weaponsMenu(false)}}
-else if(act==='back-weapons')areaMenu();else if(act==='start')begin();else if(act==='rematch')begin();else if(act==='fire'){/* continuous fire is handled while held */}else if(act==='planes')deploy('jet');else if(act==='subs')deploy('sub');else if(act==='helis')deploy('heli');else if(act==='battle-weapons'){state.paused=true;weaponsMenu(true)}else if(act==='pause'){state.paused=!state.paused;a.textContent=state.paused?'RESUME':'PAUSE';}
+else if(act==='back-weapons')areaMenu();else if(act==='start')begin();else if(act==='rematch')begin();else if(act==='fire'){/* continuous fire is handled while held */}else if(act==='change-vehicle')changeVehicle();else if(act==='planes')deploy('jet');else if(act==='subs')deploy('sub');else if(act==='helis')deploy('heli');else if(act==='battle-weapons'){state.paused=true;weaponsMenu(true)}else if(act==='pause'){state.paused=!state.paused;a.textContent=state.paused?'RESUME':'PAUSE';}
 }
 let kb=e.target.closest('[data-key]');if(kb){state.keys[kb.dataset.key]=true;setTimeout(()=>state.keys[kb.dataset.key]=false,160)}
 });
-window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();state.keys[e.key===' '?' ':e.key]=true;/* SPACE repeats through the battle loop while held */});
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if((e.key==='v'||e.key==='V')&&!e.repeat){changeVehicle();return}state.keys[e.key===' '?' ':e.key]=true;/* SPACE repeats through the battle loop while held */});
 window.addEventListener('keyup',e=>{state.keys[e.key]=false});
 // Hold FIRE on touch or mouse; hold SPACE on keyboard for continuous fire.
 screen.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-action="fire"]');if(!b)return;e.preventDefault();state.fireHeld=true;fire();state.lastAutoFire=performance.now();if(b.setPointerCapture&&e.pointerId!==undefined){try{b.setPointerCapture(e.pointerId)}catch(_){}}});
