@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0f380f">
-<title>GREEN SEA — Retro Naval Command</title>
+<title>GREEN WARS — Retro Command</title>
 <style>
 :root{--dark:#0f380f;--mid:#306230;--light:#8bac0f;--pale:#9bbc0f;--paper:#d7e8a4}
 *{box-sizing:border-box}body{margin:0;background:#0b160d;color:var(--paper);font-family:monospace;display:flex;justify-content:center;min-height:100vh;padding:14px;background-image:radial-gradient(#19361b 1px,transparent 1px);background-size:5px 5px}
@@ -18,90 +18,136 @@ h1{font-size:clamp(21px,5vw,38px);letter-spacing:3px;color:var(--pale);margin:0;
 </style>
 </head>
 <body><main id="shell">
-<header><div><h1>GREEN SEA</h1><div class="sub">RETRO NAVAL COMMAND // 1989</div></div><div class="chip">DMG-01<br>SEA OPS</div></header>
+<header><div><h1>GREEN WARS</h1><div class="sub">RETRO COMMAND // 1989</div></div><div class="chip">DMG-01<br>SEA OPS</div></header>
 <div id="screen"></div>
 <div class="foot"><span>PIXEL FLEET SYSTEMS</span><span>ARCADE • STRATEGY • COMMAND</span><span>V1.0</span></div>
 </main>
 <script>
 (function(){
 const screen=document.getElementById('screen');
-const modes=[['campaign','CAMPAIGN','Play missions that get tougher each time.'],['survival','SURVIVAL','Hold out against endless waves.'],['fleet','FLEET COMMAND','Plan your fleet and take tactical turns.'],['multiplayer','2-PLAYER','Pass the device and battle a friend.'],['arcade','ARCADE ACTION','Steer your ship and survive real-time combat.']];
-let state={mode:'campaign',mission:1,score:0,wave:1,turn:0,playerShips:[],enemyShips:[],playerShots:[],enemyShots:[],running:false,keys:{},last:0,health:100,enemyHealth:100,playerX:100,playerY:280,enemyX:520,enemyY:100,arcadeScore:0,arcadeWave:1,enemyBullets:[],gameOver:false,player:1};
-const ships=[{name:'PATROL BOAT',size:2},{name:'DESTROYER',size:3},{name:'CRUISER',size:3},{name:'BATTLESHIP',size:4}];
-function btn(label,fn,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+fn+'">'+label+'</button>'}
+const COIN_KEY='greenWarsCoins';
+const weapons=[
+{name:'NAVAL CANNONS',cost:0,kind:'shot'},
+{name:'TORPEDOES',cost:0,kind:'torpedo'},
+{name:'AIR WEAPONS',cost:40,kind:'air'},
+{name:'TANK WEAPONS',cost:35,kind:'tank'},
+{name:'HELICOPTER WEAPONS',cost:45,kind:'heli'},
+{name:'DEFENSIVE SHIELDS',cost:60,kind:'shield'}
+];
+let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TORPEDOES'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false};
+const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper:'#d7e8a4'};
+function btn(label,action,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+action+'">'+label+'</button>'}
+function saveCoins(){localStorage.setItem(COIN_KEY,String(state.coins))}
 function menu(){
 state.running=false;
-screen.innerHTML='<section class="hero"><div class="shipart">~ ≋ ~ ≋ ~<br>▰▰ ▰▰ ▰▰<br>╱▰▰▰▰▰╲<br>~ ≋ ~ ≋ ~</div><h2>GREEN SEA</h2><div class="sub">A POCKET-SIZED NAVAL WAR</div><p>Command the fleet. Outsmart your rival. Survive the open sea.<br>Four modes. One tiny green screen.</p>'+btn('START MISSION','start')+'</section><div class="panel"><h3>SELECT OPERATION</h3><div class="buttons">'+modes.map(m=>btn(m[1], 'mode-'+m[0],true)).join('')+'</div></div><div class="help">CLASSIC BATTLESHIP: place ships on the grid and take turns calling coordinates. ARCADE ACTION: steer with WASD / arrow keys, or use touch controls. Multiplayer is local pass-and-play on one device.</div>';
+screen.innerHTML='<section class="hero"><div class="shipart">~ ≋ ~ ≋ ~<br>▰▰ ▰▰ ▰▰<br>╱▰▰▰▰▰╲<br>~ ≋ ~ ≋ ~</div><h2>GREEN WARS</h2><div class="sub">RETRO COMMAND // 1989</div><p>Command your forces across land, sea, air and water.<br>Same original GREEN SEA graphics. New battles.</p>'+btn('START MISSION','select-area')+'</section><div class="panel"><h3>WAR CHEST</h3><div class="hud"><span>COINS: <b>'+state.coins+'</b> ◉</span><span>WIN MORE · LOSE LESS</span></div>'+btn('WEAPONS & EQUIPMENT','weapons',true)+'</div><div class="help">MOVE: ARROW KEYS / WASD · FIRE: SPACE OR FIRE BUTTON · Enemy vehicle collisions end the mission.</div>';
 }
-function showMode(m){state.mode=m;startGame()}
-function startGame(){
-state.running=false;state.gameOver=false;state.turn=0;state.player=1;state.playerShots=[];state.enemyShots=[];state.enemyBullets=[];state.health=100;state.enemyHealth=100;state.arcadeScore=0;state.playerX=100;state.playerY=280;state.enemyX=520;state.enemyY=100;
-if(state.mode==='arcade'){arcadeScreen();return}
-state.playerShips=placeFleet();state.enemyShips=placeFleet();
-if(state.mode==='multiplayer'){state.playerShips=placeFleet();state.enemyShips=placeFleet();}
-renderBoard();
+function areaMenu(){
+state.running=false;
+screen.innerHTML='<div class="panel"><h3>SELECT YOUR BATTLEFIELD</h3><div class="buttons">'+btn('LAND — TANKS','area-LAND')+btn('SEA — SHIPS & SUBS','area-SEA')+btn('AIR — JETS & HELICOPTERS','area-AIR')+btn('WATER — NAVAL BATTLE','area-WATER')+'</div><p class="help">Choose a domain. Your starting vehicles and enemy fleet will match it.</p>'+btn('BACK','menu',true)+'</div>';
 }
-function placeFleet(){let occupied=new Set(),out=[];ships.forEach(s=>{let cells=[],tries=0;while(cells.length<s.size&&tries++<1000){let x=Math.floor(Math.random()*8),y=Math.floor(Math.random()*8),horizontal=Math.random()>.5;let cand=[];for(let i=0;i<s.size;i++){let xx=x+(horizontal?i:0),yy=y+(horizontal?0:i);if(xx>7||yy>7||occupied.has(xx+','+yy)){cand=[];break}cand.push([xx,yy])}if(cand.length===s.size){cells=cand;cells.forEach(c=>occupied.add(c[0]+','+c[1]))}}out.push({name:s.name,cells,hits:[]})});return out}
-function hasShip(f,x,y){return f.some(s=>s.cells.some(c=>c[0]===x&&c[1]===y))}
-function wasShot(arr,x,y){return arr.some(c=>c[0]===x&&c[1]===y)}
-function renderBoard(){
-let multi=state.mode==='multiplayer',fleet=state.mode==='fleet';
-screen.innerHTML='<div class="hud"><span>MODE: '+state.mode.toUpperCase()+'</span><span>MISSION '+state.mission+' / SCORE '+state.score+'</span></div><div class="panel"><h3>'+(multi?'PLAYER '+state.player+' — CHOOSE A TARGET': 'ENEMY WATERS — SELECT A COORDINATE')+'</h3><div class="status" id="status">'+(multi?'Take turns. Pass the device between turns.':'Fire at the enemy grid. Sink every ship to win.')+'</div><div class="boardwrap"><div id="enemygrid" class="grid"></div><div class="side"><h3>FLEET STATUS</h3><div id="fleetstatus" class="help"></div>'+btn('NEW BATTLE','start',true)+btn('MAIN MENU','menu',true)+'</div></div></div><div class="help">Tap a square to fire. ▣ = hit · • = miss · Unknown squares are still in play.</div>';
-drawGrid();fleetStatus();
+function weaponsMenu(inBattle){
+state.running=false;
+let html='<div class="panel"><h3>'+ (inBattle?'CHANGE EQUIPMENT':'WEAPONS & EQUIPMENT')+'</h3><div class="hud"><span>COINS: '+state.coins+' ◉</span><span>FREE + COIN UNLOCKS</span></div><div class="buttons">';
+weapons.forEach(w=>{let owned=state.unlocked.includes(w.name),selected=state.weapon===w.name;html+=btn((selected?'✓ ':'')+w.name+' — '+(owned?'UNLOCKED':w.cost+' COINS'),owned?'weapon-'+w.name.replace(/ /g,'_'):'buy-'+w.name.replace(/ /g,'_'),!selected)});
+html+='</div><p class="help">Select equipment before battle and use CHANGE WEAPON during a battle. Some equipment is free; other options cost coins.</p>'+btn(inBattle?'RETURN TO BATTLE':'BACK','back-weapons',true)+'</div>';
+screen.innerHTML=html;
 }
-function drawGrid(){
-let g=document.getElementById('enemygrid');if(!g)return;g.innerHTML='';
-for(let y=0;y<8;y++)for(let x=0;x<8;x++){
-let b=document.createElement('button');b.className='cell water';b.setAttribute('aria-label','Coordinate '+String.fromCharCode(65+y)+(x+1));let hit=wasShot(state.playerShots,x,y);
-if(hit){b.className='cell hit';b.textContent='X'}else if(wasShot(state.enemyShots,x,y)){b.className='cell miss';b.textContent='·'}else b.textContent=' ';
-b.onclick=()=>fire(x,y);if(state.gameOver||hit||wasShot(state.enemyShots,x,y))b.disabled=true;g.appendChild(b);
-}}
-function fleetStatus(){
-let el=document.getElementById('fleetstatus');if(!el)return;
-let fleet=state.enemyShips;el.innerHTML=fleet.map(s=>{let hits=s.cells.filter(c=>wasShot(state.playerShots,c[0],c[1])).length;return (hits===s.cells.length?'✖':hits?'◧':'▰')+' '+s.name+' — '+hits+'/'+s.cells.length}).join('<br>')+'<br><br>YOUR SHIPS: '+state.playerShips.length+'<br>ENEMY SHIPS LEFT: '+state.enemyShips.filter(s=>s.cells.some(c=>!wasShot(state.playerShots,c[0],c[1]))).length;
+function begin(){
+state.running=false;state.gameOver=false;state.won=false;state.paused=false;state.score=0;state.player={x:95,y:195,hp:100};state.shots=[];state.effects=[];state.spawnedPlanes=0;state.spawnedSubs=0;state.spawnedHelis=0;state.enemies=[];
+let types=state.area==='LAND'?['tank','tank','tank','tank','tank']:state.area==='AIR'?['jet','jet','heli','jet','heli']:state.area==='SEA'?['ship','sub','ship','sub','ship']:['ship','sub','ship','sub','ship','jet'];
+types.forEach((type,i)=>state.enemies.push({type,x:440+(i%3)*80,y:45+(i*61)%300,baseY:45+(i*61)%300,hp:1,vx:-(.55+(i%3)*.18),phase:i*.9}));
+battleScreen();state.running=true;state.last=0;requestAnimationFrame(loop);
 }
-function fire(x,y){
-if(state.gameOver||wasShot(state.playerShots,x,y))return;
-state.playerShots.push([x,y]);let hit=hasShip(state.enemyShips,x,y);
-if(hit){state.score+=100;status('DIRECT HIT! +100 POINTS.')}else status('SPLASH! MISS — THEIR TURN.');
-if(state.enemyShips.every(s=>s.cells.every(c=>wasShot(state.playerShots,c[0],c[1])))){state.score+=500;state.mission++;state.wave++;state.gameOver=true;status('FLEET DESTROYED! MISSION COMPLETE. +500 BONUS.');drawGrid();fleetStatus();return}
-if(state.mode==='multiplayer'){state.player=state.player===1?2:1;status('PASS THE DEVICE TO PLAYER '+state.player+'. Tap to fire on their hidden fleet.');}
-else setTimeout(enemyTurn,350);
-drawGrid();fleetStatus();
+function battleScreen(){
+screen.innerHTML='<div class="hud"><span>'+state.area+' THEATRE</span><span>HULL <b id="hp">100</b>% · SCORE <b id="score">0</b> · COINS <b id="coins">'+state.coins+'</b> ◉</span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:180px"><p class="help">Move with WASD / arrows. SPACE or FIRE attacks. Avoid enemy vehicles.</p>'+btn('FIRE','fire')+btn('PLANES','planes',true)+btn('SUBMARINES','subs',true)+btn('HELICOPTERS','helis',true)+btn('CHANGE WEAPON','battle-weapons',true)+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">MISSION ACTIVE — DESTROY THE ENEMY UNITS. COLLISIONS ARE DEADLY.</div>';
 }
-function enemyTurn(){
-if(state.gameOver)return;
-let x,y,tries=0;do{x=Math.floor(Math.random()*8);y=Math.floor(Math.random()*8)}while(wasShot(state.enemyShots,x,y)&&tries++<100);
-state.enemyShots.push([x,y]);if(hasShip(state.playerShips,x,y)){status('ENEMY HIT ONE OF YOUR SHIPS!')}else status('Enemy missed. Your turn!');
-if(state.playerShips.every(s=>s.cells.every(c=>wasShot(state.enemyShots,c[0],c[1])))){state.gameOver=true;status('YOUR FLEET HAS BEEN SUNK. TRY AGAIN.')}
-drawGrid();
+function drawPixelVehicle(ctx,type,x,y,enemy){
+ctx.save();ctx.translate(Math.round(x),Math.round(y));
+ctx.fillStyle=enemy?'#8bac0f':'#d7e8a4';
+if(type==='tank'){
+ctx.fillRect(-19,-8,38,12);ctx.fillRect(-13,-13,26,6);ctx.fillRect(0,-16,21,3);ctx.fillStyle='#0f380f';for(let i=-13;i<=13;i+=9)ctx.fillRect(i,2,5,3);
+}else if(type==='jet'){
+ctx.fillRect(-20,-3,39,6);ctx.fillRect(-5,-12,12,24);ctx.fillRect(7,-5,11,10);ctx.fillRect(-19,-7,8,14);
+}else if(type==='heli'){
+ctx.fillRect(-15,-4,25,9);ctx.fillRect(7,-7,5,5);ctx.fillRect(-4,-9,10,5);ctx.fillRect(-22,-13,43,2);ctx.fillRect(-2,-15,2,4);ctx.fillRect(-10,6,19,2);
+}else if(type==='sub'){
+ctx.fillRect(-19,-6,38,12);ctx.fillRect(-5,-10,12,4);ctx.fillRect(0,-13,3,4);ctx.fillStyle='#0f380f';ctx.fillRect(10,-2,3,3);
+}else{
+ctx.fillRect(-20,-6,40,12);ctx.fillRect(-10,-11,20,5);ctx.fillRect(-5,-15,12,4);ctx.fillStyle='#0f380f';ctx.fillRect(-8,-4,5,3);ctx.fillRect(2,-4,5,3);
 }
-function status(t){let el=document.getElementById('status');if(el)el.textContent=t}
-function arcadeScreen(){
-screen.innerHTML='<div class="hud"><span>ARCADE ACTION</span><span>HULL <b id="hp">100</b>% · SCORE <b id="ascore">0</b></span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:140px"><p class="help">Move with WASD or arrow keys. SPACE / FIRE launches a pixel torpedo. On touch, use the arrows and FIRE.</p>'+btn('FIRE','fire')+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">DEFEND YOUR SHIP. ENEMY VESSELS APPROACH FROM THE RIGHT.</div>';
-let c=document.getElementById('sea'),ctx=c.getContext('2d');state.running=true;state.last=0;state.keys={};state.enemyBullets=[];state.arcadeShots=[];state.playerX=95;state.playerY=190;state.enemyX=570;state.enemyY=95;state.health=100;state.arcadeScore=0;state.gameOver=false;
-for(let i=0;i<12;i++)state.enemyBullets.push({x:430+Math.random()*210,y:Math.random()*390,vx:-1-Math.random()*1.5,vy:(Math.random()-.5)*1.2});
-function loop(ts){if(!state.running)return;let dt=Math.min((ts-state.last)/16||1,2);state.last=ts;
+ctx.restore();
+}
+function drawScene(ctx){
 ctx.fillStyle='#0f380f';ctx.fillRect(0,0,640,390);
-for(let y=8;y<390;y+=22){for(let x=((Math.floor(y/22)%2)*10);x<640;x+=30){ctx.fillStyle=((x+y)%3===0)?'#306230':'#1d512b';ctx.fillRect(x,y,12,2);ctx.fillRect(x+4,y-3,2,8)}}
-let k=state.keys;if(k.ArrowLeft||k.a)state.playerX-=2.5*dt;if(k.ArrowRight||k.d)state.playerX+=2.5*dt;if(k.ArrowUp||k.w)state.playerY-=2.5*dt;if(k.ArrowDown||k.s)state.playerY+=2.5*dt;state.playerX=Math.max(28,Math.min(610,state.playerX));state.playerY=Math.max(30,Math.min(360,state.playerY));
-drawShip(ctx,state.playerX,state.playerY,false);drawShip(ctx,state.enemyX,state.enemyY,true);
-if(!state.enemyFireAt||ts>state.enemyFireAt){state.enemyBullets.push({x:state.enemyX-18,y:state.enemyY+8,vx:-3,vy:(state.playerY-state.enemyY)*.008});state.enemyFireAt=ts+1000+Math.random()*600}
-state.enemyBullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;ctx.fillStyle='#9bbc0f';ctx.fillRect(b.x,b.y,7,4);if(Math.abs(b.x-state.playerX)<18&&Math.abs(b.y-state.playerY)<16){state.health=Math.max(0,state.health-.12*dt)}});
-state.enemyBullets=state.enemyBullets.filter(b=>b.x>0&&b.y>0&&b.y<390);
-(state.arcadeShots||[]).forEach(b=>{b.x+=6*dt;ctx.fillStyle='#d7e8a4';ctx.fillRect(b.x,b.y,10,4);if(Math.abs(b.x-state.enemyX)<24&&Math.abs(b.y-state.enemyY)<18){b.x=700;state.arcadeScore+=10;state.enemyY=45+Math.random()*300}});
-state.arcadeShots=(state.arcadeShots||[]).filter(b=>b.x<650);
-if(state.health<=0){state.running=false;state.gameOver=true;document.getElementById('arcstatus').textContent='HULL LOST — SCORE '+state.arcadeScore+'. PRESS NEW RUN OR RETURN TO MENU.';return}
-document.getElementById('hp').textContent=Math.ceil(state.health);document.getElementById('ascore').textContent=state.arcadeScore;
-requestAnimationFrame(loop)}
+for(let y=8;y<390;y+=22)for(let x=((Math.floor(y/22)%2)*10);x<640;x+=30){ctx.fillStyle=((x+y)%3===0)?'#306230':'#1d512b';ctx.fillRect(x,y,12,2);ctx.fillRect(x+4,y-3,2,8)}
+if(state.area==='LAND'){ctx.fillStyle='#306230';for(let i=0;i<9;i++){ctx.fillRect((i*83)%640,(i*47)%390,25,4)}}
+else {ctx.fillStyle='#8bac0f';for(let i=0;i<5;i++){ctx.fillRect(510+i*20,12+i*8,13,2)}}
+if(state.area==='SEA'||state.area==='WATER'){
+// carrier sprite in the original palette
+ctx.fillStyle='#d7e8a4';ctx.fillRect(18,30,82,15);ctx.fillRect(32,24,40,6);ctx.fillStyle='#0f380f';ctx.fillRect(38,34,9,4);ctx.fillRect(57,34,9,4);
+}
+}
+function fire(){
+if(!state.running||state.paused||state.gameOver)return;
+let kind=weapons.find(w=>w.name===state.weapon)?.kind||'shot';
+if(kind==='shield'){state.player.hp=Math.min(100,state.player.hp+20);let el=document.getElementById('arcstatus');if(el)el.textContent='DEFENSIVE SHIELD ACTIVATED — HULL REINFORCED.';return}
+state.shots.push({x:state.player.x+20,y:state.player.y,vx:kind==='torpedo'?5.5:6.5,kind});
+}
+function deploy(type){
+if(!state.running||state.paused||state.gameOver)return;
+let x=state.area==='SEA'||state.area==='WATER'?100:state.player.x+15;
+let y=state.area==='SEA'||state.area==='WATER'?44+Math.random()*45:state.player.y-20;
+if(type==='jet'){state.spawnedPlanes++;state.enemies.push({type:'jet',x:x+25,y,baseY:y,hp:1,vx:4,phase:Math.random()*4,ally:true});message('FIGHTER JET LIFTED OFF FROM THE CARRIER!')}
+if(type==='sub'){state.spawnedSubs++;state.enemies.push({type:'sub',x:x+20,y:340,baseY:340,hp:1,vx:3.2,phase:Math.random()*4,ally:true});message('SUBMARINE RELEASED FROM THE CARRIER!')}
+if(type==='heli'){state.spawnedHelis++;state.enemies.push({type:'heli',x:x+20,y:y+35,baseY:y+35,hp:1,vx:3.6,phase:Math.random()*4,ally:true});message('HELICOPTER DEPLOYED!')}
+}
+function message(t){let el=document.getElementById('arcstatus');if(el)el.textContent=t}
+function finish(win){
+if(state.gameOver)return;state.running=false;state.gameOver=true;state.won=win;
+let reward=win?100+Math.min(100,state.score):Math.max(5,Math.floor(state.score*.15)+10);
+state.coins+=reward;saveCoins();
+screen.innerHTML='<section class="hero"><div class="shipart">'+(win?'▰ ▰ ▰<br>VICTORY<br>▰ ▰ ▰':'~ ≋ ~<br>MISSION LOST<br>~ ≋ ~')+'</div><h2>'+(win?'BATTLE WON!':'BATTLE LOST')+'</h2><p>'+(win?'Enemy forces cleared. Excellent command!':'Your vehicle was destroyed. Regroup and try again.')+'<br>'+(win?'VICTORY REWARD: +':'DEFEAT REWARD: +')+reward+' COINS</p><div class="hud"><span>TOTAL COINS: '+state.coins+' ◉</span><span>SCORE: '+state.score+'</span></div>'+btn('REMATCH','rematch')+btn('SELECT BATTLEFIELD','select-area',true)+btn('MAIN MENU','menu',true)+'</section>';
+}
+function loop(ts){
+if(!state.running)return;
+if(state.paused){state.last=ts;requestAnimationFrame(loop);return}
+const canvas=document.getElementById('sea');if(!canvas){state.running=false;return}
+const ctx=canvas.getContext('2d');const dt=Math.min(((ts-state.last)||16)/16,2);state.last=ts;
+drawScene(ctx);
+const k=state.keys,p=state.player,speed=2.8*dt;
+if(k.ArrowLeft||k.a||k.A)p.x-=speed;if(k.ArrowRight||k.d||k.D)p.x+=speed;if(k.ArrowUp||k.w||k.W)p.y-=speed;if(k.ArrowDown||k.s||k.S)p.y+=speed;
+p.x=Math.max(22,Math.min(615,p.x));p.y=Math.max(22,Math.min(368,p.y));
+drawPixelVehicle(ctx,state.area==='LAND'?'tank':state.area==='AIR'?'jet':state.area==='SEA'||state.area==='WATER'?'ship':'ship',p.x,p.y,false);
+state.enemies.forEach(e=>{
+e.x+=e.vx*dt;e.y=e.baseY+Math.sin(ts*.002+e.phase)*13;
+if(!e.ally&&e.x<20){e.x=635;e.baseY=25+Math.random()*330}
+if(e.ally&&e.x>655){e.x=0;e.ally=false;e.vx=-1.1}
+drawPixelVehicle(ctx,e.type,e.x,e.y,!e.ally);
+if(!e.ally&&Math.abs(e.x-p.x)<27&&Math.abs(e.y-p.y)<21){finish(false);return}
+});
+if(state.gameOver)return;
+state.shots.forEach(s=>{
+s.x+=s.vx*dt;ctx.fillStyle='#d7e8a4';ctx.fillRect(s.x,s.y,9,4);
+state.enemies.forEach(e=>{if(!e.ally&&Math.abs(s.x-e.x)<22&&Math.abs(s.y-e.y)<17&&s.x<650){e.hp=0;s.x=700;state.score+=20}});
+});
+state.shots=state.shots.filter(s=>s.x<650);
+state.enemies=state.enemies.filter(e=>e.ally||e.hp>0);
+if(state.enemies.every(e=>e.ally)||state.enemies.filter(e=>!e.ally).length===0){finish(true);return}
+const hp=document.getElementById('hp'),sc=document.getElementById('score'),co=document.getElementById('coins');if(hp)hp.textContent=Math.ceil(p.hp);if(sc)sc.textContent=state.score;if(co)co.textContent=state.coins;
 requestAnimationFrame(loop);
 }
-function drawShip(ctx,x,y,enemy){ctx.fillStyle=enemy?'#8bac0f':'#d7e8a4';ctx.fillRect(x-20,y-7,42,14);ctx.fillRect(x-11,y-12,20,5);ctx.fillRect(x-4,y-17,8,5);ctx.fillStyle='#0f380f';ctx.fillRect(x-8,y-4,4,3);ctx.fillRect(x+2,y-4,4,3);ctx.fillRect(x+12,y-4,4,3)}
-function arcadeFire(){if(state.running){state.arcadeShots=state.arcadeShots||[];state.arcadeShots.push({x:state.playerX+20,y:state.playerY})}}
-screen.addEventListener('click',function(e){let a=e.target.closest('[data-action]');if(a){let act=a.dataset.action;if(act==='menu')menu();else if(act==='start')startGame();else if(act==='fire')arcadeFire();else if(act==='pause'){state.running=!state.running;if(state.running)requestAnimationFrame(t=>{state.last=t;});a.textContent=state.running?'PAUSE':'RESUME';if(state.running){let c=document.getElementById('sea');if(c){let ev=new Event('resume');}}}else if(act.startsWith('mode-'))showMode(act.slice(5));}
-let kb=e.target.closest('[data-key]');if(kb){state.keys[kb.dataset.key]=true;setTimeout(()=>state.keys[kb.dataset.key]=false,180)}
+screen.addEventListener('click',function(e){
+let a=e.target.closest('[data-action]');if(a){const act=a.dataset.action;
+if(act==='menu')menu();else if(act==='select-area')areaMenu();else if(act.startsWith('area-')){state.area=act.slice(5);weaponsMenu(false)}
+else if(act==='weapons')weaponsMenu(false);else if(act==='back-weapons'){if(state.running){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else areaMenu()}
+else if(act.startsWith('weapon-')){state.weapon=act.slice(7).replace(/_/g,' ');message('EQUIPPED: '+state.weapon);weaponsMenu(false)}
+else if(act.startsWith('buy-')){let name=act.slice(4).replace(/_/g,' '),w=weapons.find(v=>v.name===name);if(w&&state.coins>=w.cost){state.coins-=w.cost;state.unlocked.push(name);state.weapon=name;saveCoins();weaponsMenu(false)}else{message('NOT ENOUGH COINS TO UNLOCK '+name);}}
+else if(act==='back-weapons')areaMenu();else if(act==='start')begin();else if(act==='rematch')begin();else if(act==='fire')fire();else if(act==='planes')deploy('jet');else if(act==='subs')deploy('sub');else if(act==='helis')deploy('heli');else if(act==='battle-weapons'){state.paused=true;weaponsMenu(true)}else if(act==='pause'){state.paused=!state.paused;a.textContent=state.paused?'RESUME':'PAUSE';}
+}
+let kb=e.target.closest('[data-key]');if(kb){state.keys[kb.dataset.key]=true;setTimeout(()=>state.keys[kb.dataset.key]=false,160)}
 });
-window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();state.keys[e.key===' '?' ':e.key]=true;if(e.key===' ')arcadeFire()});
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();state.keys[e.key===' '?' ':e.key]=true;if(e.key===' ')fire()});
 window.addEventListener('keyup',e=>{state.keys[e.key]=false});
 menu();
 })();
