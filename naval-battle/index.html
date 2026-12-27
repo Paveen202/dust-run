@@ -50,7 +50,7 @@ function weaponsMenu(inBattle){
 if(!inBattle)state.running=false;
 let html='<div class="panel"><h3>'+ (inBattle?'CHANGE EQUIPMENT':'WEAPONS & EQUIPMENT')+'</h3><div class="hud"><span>COINS: '+state.coins+' ◉</span><span>FREE + COIN UNLOCKS</span></div><div class="buttons">';
 weapons.forEach(w=>{let owned=state.unlocked.includes(w.name),selected=state.weapon===w.name;html+=btn((selected?'✓ ':'')+w.name+' — '+(owned?'UNLOCKED':w.cost+' COINS'),owned?'weapon-'+w.name.replace(/ /g,'_'):'buy-'+w.name.replace(/ /g,'_'),!selected)});
-html+='</div><p class="help">Select equipment before battle and use CHANGE WEAPON during a battle. Some equipment is free; other options cost coins.</p>'+btn(inBattle?'RETURN TO BATTLE':'BACK','back-weapons',true)+'</div>';
+html+='</div><p class="help">Select equipment before battle and use CHANGE WEAPON during a battle. Some equipment is free; other options cost coins.</p>'+(inBattle?btn('RETURN TO BATTLE','back-weapons'):btn('START BATTLE','start'))+btn(inBattle?'RETURN TO BATTLE':'BACK','back-weapons',true)+'</div>';
 screen.innerHTML=html;
 }
 function begin(){
