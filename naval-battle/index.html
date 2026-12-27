@@ -49,6 +49,8 @@ h1,.hero h2,.panel h3,.purchase-dialog h2{text-shadow:2px 2px 0 #071007,4px 4px 
 const screen=document.getElementById('screen');
 const COIN_KEY='greenWarsCoins';
 const VEHICLE_KEY='greenWarsOwnedVehicles';
+// One-time starter grant so new and existing players can actually try the shop.
+if(localStorage.getItem('greenWarsStarterGrant')!=='1'){localStorage.setItem(COIN_KEY,'500');localStorage.setItem('greenWarsStarterGrant','1')}
 const VEHICLES=[{name:'ARMORED JEEP',cost:80,type:'jeep',area:'LAND'},{name:'ARMORED PERSONNEL CARRIER',cost:120,type:'apc',area:'LAND'},{name:'HEAVY TANK',cost:180,type:'heavyTank',area:'LAND'},{name:'ROCKET ARTILLERY',cost:220,type:'artillery',area:'LAND'},{name:'ARMORED MISSILE TRUCK',cost:250,type:'rocketTruck',area:'LAND'},{name:'PATROL BOAT',cost:90,type:'patrolBoat',area:'SEA'},{name:'DESTROYER',cost:160,type:'destroyer',area:'SEA'},{name:'BATTLESHIP',cost:240,type:'battleship',area:'SEA'},{name:'FAST ATTACK CRAFT',cost:85,type:'attackCraft',area:'WATER'},{name:'RIVER GUNBOAT',cost:140,type:'gunboat',area:'WATER'},{name:'AMPHIBIOUS CARRIER',cost:210,type:'amphibCarrier',area:'WATER'},{name:'INTERCEPTOR JET',cost:110,type:'interceptor',area:'AIR'},{name:'HEAVY FIGHTER',cost:190,type:'heavyFighter',area:'AIR'},{name:'STEALTH JET',cost:260,type:'stealthJet',area:'AIR'}];
 const weapons=[
 {name:'NAVAL CANNONS',cost:0,kind:'shot'},
