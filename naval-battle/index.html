@@ -122,25 +122,30 @@ const weapons=[
  {name:"STRATOSPHERE LANCE",cost:55,kind:"missile"},
  {name:"SKYWARD GUARD",cost:50,kind:"shield"}
 ];
-let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TANK WEAPONS','AIR WEAPONS'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,pendingPurchase:null,pendingVehicle:null,ownedVehicles:JSON.parse(localStorage.getItem(VEHICLE_KEY)||'[]'),selectedVehicle:'tank',selectedVehicles:JSON.parse(localStorage.getItem('greenWarsSelectedVehicles')||'{"LAND":"tank","SEA":"ship","WATER":"ship","AIR":"jet"}'),collisionAt:0,collisionX:0,collisionY:0};
+let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TANK WEAPONS','AIR WEAPONS'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,pendingPurchase:null,pendingVehicle:null,ownedVehicles:JSON.parse(localStorage.getItem(VEHICLE_KEY)||'[]'),selectedVehicle:'tank',selectedVehicles:JSON.parse(localStorage.getItem('greenWarsSelectedVehicles')||'{"LAND":"tank","SEA":"ship","WATER":"ship","AIR":"jet"}'),collisionAt:0,collisionX:0,collisionY:0,vehicleSlots:[],activeVehicleIndex:0,vehicleAmmo:[],maxVehicleAmmo:20};
 const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper:'#d7e8a4'};
 function btn(label,action,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+action+'">'+label+'</button>'}
 function saveCoins(){localStorage.setItem(COIN_KEY,String(state.coins))}
 function ownedVehicleTypes(area=state.area){
 return VEHICLES.filter(v=>v.area===area&&state.ownedVehicles.includes(v.name)).filter((v,i,arr)=>arr.findIndex(x=>x.type===v.type)===i);
 }
+function ownedVehicleInstances(area=state.area){
+return state.ownedVehicles.map(name=>VEHICLES.find(v=>v.name===name)).filter(v=>v&&v.area===area);
+}
+function currentVehicleType(){
+return state.vehicleSlots[state.activeVehicleIndex]?.type||(state.selectedVehicles[state.area]||(state.area==='LAND'?'tank':state.area==='AIR'?'jet':'ship'));
+}
 function changeVehicle(){
 if(!state.running||state.paused||state.gameOver)return;
-const options=ownedVehicleTypes(state.area);
-if(options.length<2){message('BUY AT LEAST TWO DIFFERENT VEHICLE TYPES IN THE '+state.area+' GARAGE TO SWITCH.');return}
-const current=state.selectedVehicles[state.area]||(state.area==='LAND'?state.selectedVehicle:state.area==='AIR'?'jet':'ship');
-const index=options.findIndex(v=>v.type===current);
-const next=options[(index+1)%options.length];
+if(state.vehicleSlots.length<2){message('OWN AT LEAST 2 VEHICLES IN THE '+state.area+' GARAGE TO SWITCH.');return}
+state.activeVehicleIndex=(state.activeVehicleIndex+1)%state.vehicleSlots.length;
+const next=state.vehicleSlots[state.activeVehicleIndex];
 state.selectedVehicles[state.area]=next.type;
 if(state.area==='LAND')state.selectedVehicle=next.type;
 localStorage.setItem('greenWarsSelectedVehicles',JSON.stringify(state.selectedVehicles));
-message('VEHICLE CHANGED: '+next.name+' — PRESS V OR TAP CHANGE VEHICLE TO CYCLE.');
+message('VEHICLE CHANGED: '+next.name+' — AMMO '+state.vehicleAmmo[state.activeVehicleIndex]+'/'+state.maxVehicleAmmo+'.');
 }
+
 function menu(){
 state.running=false;state.inBattle=false;
 screen.innerHTML='<section class="hero"><div class="shipart">~ ≋ ~ ≋ ~<br>▰▰ ▰▰ ▰▰<br>╱▰▰▰▰▰╲<br>~ ≋ ~ ≋ ~</div><h2>GREEN WARS</h2><div class="sub">RETRO COMMAND // 1989</div><p>Command your forces across land, sea, air and water.<br>Same original GREEN SEA graphics. New battles.</p>'+btn('START MISSION','select-area')+'</section><div class="panel"><h3>WAR CHEST</h3><div class="hud"><span>COINS: <b>'+state.coins+'</b> ◉</span><span>WIN MORE · LOSE LESS</span></div>'+btn('WEAPONS & EQUIPMENT','weapons',true)+'</div><div class="help">MOVE: ARROW KEYS / WASD · FIRE: SPACE OR FIRE BUTTON · Enemy vehicle collisions end the mission.</div>';
@@ -175,6 +180,11 @@ screen.innerHTML=html;
 }
 function begin(){
 state.inBattle=true;state.running=false;state.gameOver=false;state.won=false;state.paused=false;state.score=0;state.player={x:95,y:195,hp:100};state.shots=[];state.effects=[];state.spawnedPlanes=0;state.spawnedSubs=0;state.spawnedHelis=0;state.enemies=[];state.collisionAt=0;state.collisionX=0;state.collisionY=0;
+state.vehicleSlots=ownedVehicleInstances(state.area);
+if(!state.vehicleSlots.length){const fallback=state.area==='LAND'?'HEAVY TANK':state.area==='AIR'?'INTERCEPTOR JET':state.area==='WATER'?'FAST ATTACK CRAFT':'PATROL BOAT';state.vehicleSlots=[VEHICLES.find(v=>v.name===fallback)];}
+const selected=state.selectedVehicles[state.area]||(state.area==='LAND'?'tank':state.area==='AIR'?'jet':'ship');
+state.activeVehicleIndex=Math.max(0,state.vehicleSlots.findIndex(v=>v.type===selected));
+state.vehicleAmmo=state.vehicleSlots.map(()=>state.maxVehicleAmmo);
 let types=state.area==='LAND'?['tank','tank','heavyTank','apc','artillery','jeep','rocketTruck','tank','apc','artillery']:state.area==='AIR'?['jet','jet','heli','jet','heli','jet','heli','jet','heli','jet']:state.area==='SEA'?['ship','sub','ship','sub','ship','ship','sub','ship','sub','ship']:['ship','sub','ship','sub','ship','jet','ship','sub','jet','ship'];
 types.forEach((type,i)=>state.enemies.push({type,x:440+(i%3)*80,y:45+(i*61)%300,baseY:45+(i*61)%300,hp:1,vx:-(.55+(i%3)*.18),phase:i*.9}));
 battleScreen();state.running=true;state.last=0;requestAnimationFrame(loop);
@@ -187,7 +197,7 @@ if(state.area==='SEA'||state.area==='WATER'){
  deployment=btn('PLANES','planes',true)+btn('HELICOPTERS','helis',true);
 }
 let domainHint=state.area==='LAND'?'LAND BATTLE: TANKS AND TANK WEAPONS ONLY.':state.area==='AIR'?'AIR BATTLE: FIGHTER JETS AND HELICOPTERS.': 'NAVAL BATTLE: SHIPS, SUBMARINES AND CARRIER SUPPORT.';
-screen.innerHTML='<div class="hud"><span>'+state.area+' THEATRE</span><span>HULL <b id="hp">100</b>% · SCORE <b id="score">0</b> · COINS <b id="coins">'+state.coins+'</b> ◉</span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:180px"><p class="help">Move with WASD / arrows. SPACE or FIRE attacks. '+domainHint+' Avoid enemy vehicles.</p>'+btn('FIRE','fire')+deployment+(ownedVehicleTypes(state.area).length>=2?btn('CHANGE VEHICLE [V]','change-vehicle',true):'')+btn('CHANGE WEAPON','battle-weapons',true)+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">MISSION ACTIVE — DESTROY THE ENEMY UNITS. COLLISIONS ARE DEADLY.</div>';
+screen.innerHTML='<div class="hud"><span>'+state.area+' THEATRE</span><span>HULL <b id="hp">100</b>% · SCORE <b id="score">0</b> · AMMO <b id="ammo">'+(state.vehicleAmmo[state.activeVehicleIndex]??state.maxVehicleAmmo)+'</b> · COINS <b id="coins">'+state.coins+'</b> ◉</span></div><div class="canvasbox"><canvas id="sea" width="640" height="390"></canvas></div><div class="controls"><div class="dpad"><span></span><button class="btn secondary" data-key="ArrowUp">▲</button><span></span><button class="btn secondary" data-key="ArrowLeft">◀</button><button class="btn secondary" data-key="ArrowDown">▼</button><button class="btn secondary" data-key="ArrowRight">▶</button></div><div style="flex:1;min-width:180px"><p class="help">Move with WASD / arrows. SPACE or FIRE attacks. '+domainHint+' Avoid enemy vehicles.</p>'+btn('FIRE','fire')+deployment+(ownedVehicleInstances(state.area).length>=2?btn('CHANGE VEHICLE [V]','change-vehicle',true):'')+btn('CHANGE WEAPON','battle-weapons',true)+btn('PAUSE','pause',true)+btn('MAIN MENU','menu',true)+'</div></div><div class="status" id="arcstatus">MISSION ACTIVE — DESTROY THE ENEMY UNITS. COLLISIONS ARE DEADLY.</div>';
 }
 function drawPixelVehicle(ctx,type,x,y,enemy){
 ctx.save();ctx.translate(Math.round(x),Math.round(y));
@@ -257,8 +267,14 @@ function fire(){
 if(!state.running||state.paused||state.gameOver)return;
 let kind=weapons.find(w=>w.name===state.weapon)?.kind||'shot';
 if(kind==='shield'){state.player.hp=Math.min(100,state.player.hp+20);let el=document.getElementById('arcstatus');if(el)el.textContent='DEFENSIVE SHIELD ACTIVATED — HULL REINFORCED.';return}
+const ammo=state.vehicleAmmo[state.activeVehicleIndex]??state.maxVehicleAmmo;
+if(ammo<=0){message('OUT OF AMMO! PRESS V OR TAP CHANGE VEHICLE TO SWITCH TO ANOTHER VEHICLE.');return}
+state.vehicleAmmo[state.activeVehicleIndex]=ammo-1;
+const ammoEl=document.getElementById('ammo');if(ammoEl)ammoEl.textContent=state.vehicleAmmo[state.activeVehicleIndex];
 state.shots.push({x:state.player.x+20,y:state.player.y,vx:kind==='torpedo'?5.5:6.5,kind});
+if(state.vehicleAmmo[state.activeVehicleIndex]===0)message('AMMO EMPTY! SWITCH VEHICLES WITH V OR CHANGE VEHICLE.');
 }
+
 function deploy(type){
 if(!state.running||state.paused||state.gameOver)return;
 let x=state.area==='SEA'||state.area==='WATER'?100:state.player.x+15;
@@ -290,7 +306,7 @@ const k=state.keys,p=state.player,speed=2.8*dt;
  if((state.fireHeld||k[' '])&&ts-(state.lastAutoFire||0)>=180){fire();state.lastAutoFire=ts;}
 if(k.ArrowLeft||k.a||k.A)p.x-=speed;if(k.ArrowRight||k.d||k.D)p.x+=speed;if(k.ArrowUp||k.w||k.W)p.y-=speed;if(k.ArrowDown||k.s||k.S)p.y+=speed;
 p.x=Math.max(22,Math.min(615,p.x));p.y=Math.max(22,Math.min(368,p.y));
-drawPixelVehicle(ctx,state.selectedVehicles[state.area]||(state.area==='LAND'?state.selectedVehicle:state.area==='AIR'?'jet':'ship'),p.x,p.y,false);
+drawPixelVehicle(ctx,currentVehicleType(),p.x,p.y,false);
 state.enemies.forEach(e=>{
 e.x+=e.vx*dt;e.y=e.baseY+Math.sin(ts*.002+e.phase)*13;
 if(!e.ally&&e.x<20){e.x=635;e.baseY=25+Math.random()*330}
@@ -306,7 +322,7 @@ state.enemies.forEach(e=>{if(!e.ally&&Math.abs(s.x-e.x)<22&&Math.abs(s.y-e.y)<17
 state.shots=state.shots.filter(s=>s.x<650);
 state.enemies=state.enemies.filter(e=>e.ally?e.x<=655:e.hp>0);
 if(state.enemies.every(e=>e.ally)||state.enemies.filter(e=>!e.ally).length===0){finish(true);return}
-const hp=document.getElementById('hp'),sc=document.getElementById('score'),co=document.getElementById('coins');if(hp)hp.textContent=Math.ceil(p.hp);if(sc)sc.textContent=state.score;if(co)co.textContent=state.coins;
+const hp=document.getElementById('hp'),sc=document.getElementById('score'),co=document.getElementById('coins');if(hp)hp.textContent=Math.ceil(p.hp);if(sc)sc.textContent=state.score;if(co)co.textContent=state.coins;const ammoEl=document.getElementById('ammo');if(ammoEl)ammoEl.textContent=state.vehicleAmmo[state.activeVehicleIndex]??state.maxVehicleAmmo;
 requestAnimationFrame(loop);
 }
 screen.addEventListener('click',function(e){
