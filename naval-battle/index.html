@@ -173,7 +173,7 @@ if(type==='heli'){state.spawnedHelis++;state.enemies.push({type:'heli',x:x+20,y:
 function message(t){let el=document.getElementById('arcstatus');if(el)el.textContent=t}
 function finish(win){
 if(state.gameOver)return;state.inBattle=false;state.running=false;state.gameOver=true;state.won=win;
-let reward=win?100+Math.min(100,state.score):Math.max(5,Math.floor(state.score*.15)+10);
+let reward=win?100+Math.min(100,state.score):20;
 state.coins+=reward;saveCoins();
 screen.innerHTML='<section class="hero"><div class="shipart">'+(win?'▰ ▰ ▰<br>VICTORY<br>▰ ▰ ▰':'~ ≋ ~<br>MISSION LOST<br>~ ≋ ~')+'</div><h2>'+(win?'BATTLE WON!':'BATTLE LOST')+'</h2><p>'+(win?'Enemy forces cleared. Excellent command!':'Your vehicle was destroyed. Regroup and try again.')+'<br>'+(win?'VICTORY REWARD: +':'DEFEAT REWARD: +')+reward+' COINS</p><div class="hud"><span>TOTAL COINS: '+state.coins+' ◉</span><span>SCORE: '+state.score+'</span></div>'+btn('REMATCH','rematch')+btn('SELECT BATTLEFIELD','select-area',true)+btn('MAIN MENU','menu',true)+'</section>';
 }
