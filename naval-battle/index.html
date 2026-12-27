@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0f380f">
 <title>GREEN WARS — Retro Command</title>
+<link rel="icon" type="image/svg+xml" href="green-wars-icon.svg">
+<link rel="apple-touch-icon" href="green-wars-icon.svg">
 <style>
 :root{--dark:#0f380f;--mid:#306230;--light:#8bac0f;--pale:#9bbc0f;--paper:#d7e8a4}
 *{box-sizing:border-box}body{margin:0;background:#0b160d;color:var(--paper);font-family:monospace;display:flex;justify-content:center;min-height:100vh;padding:14px;background-image:radial-gradient(#19361b 1px,transparent 1px);background-size:5px 5px}
 #shell{width:min(100%,900px);border:5px solid #344b2a;background:#152a16;box-shadow:0 0 0 4px #071007,0 12px 35px #000;padding:clamp(10px,3vw,22px);align-self:center}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--mid);padding-bottom:12px;margin-bottom:14px}
-h1{font-size:clamp(21px,5vw,38px);letter-spacing:3px;color:var(--pale);margin:0;text-shadow:3px 3px var(--dark)}.sub{font-size:11px;letter-spacing:2px;margin-top:5px;color:#8bac0f}.chip{border:2px solid var(--light);padding:7px 9px;font-size:10px;white-space:nowrap}
+h1{font-size:clamp(21px,5vw,38px);letter-spacing:3px;color:var(--pale);margin:0;text-shadow:3px 3px var(--dark)}.brand-logo{display:block;width:clamp(155px,34vw,330px);height:auto;image-rendering:pixelated}.hero-logo{display:block;width:min(100%,620px);height:auto;margin:0 auto 12px;image-rendering:pixelated}.sub{font-size:11px;letter-spacing:2px;margin-top:5px;color:#8bac0f}.chip{border:2px solid var(--light);padding:7px 9px;font-size:10px;white-space:nowrap}
 #screen{min-height:390px}.hero{border:3px solid var(--mid);background:#0f380f;padding:20px 12px;text-align:center}.shipart{font-size:clamp(26px,7vw,54px);letter-spacing:4px;line-height:1.4;color:var(--pale);white-space:pre; text-shadow:3px 3px #071807}.hero h2{color:var(--pale);letter-spacing:4px;font-size:clamp(18px,4vw,27px);margin:15px 0 8px}.hero p{font-size:12px;line-height:1.7;color:#b7ce72;max-width:520px;margin:8px auto 18px}
 .buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:14px}.btn{font:700 12px monospace;letter-spacing:1px;color:#0f260d;background:var(--pale);border:0;border-bottom:4px solid #48620b;padding:13px 9px;cursor:pointer;min-height:44px}.btn:hover,.btn:focus{background:#d5ed62;outline:2px solid #d5ed62;outline-offset:2px}.btn.secondary{background:#294b25;color:#d4e69b;border:2px solid #63823c;border-bottom-width:4px}.btn:disabled{opacity:.4}
 .garage-vehicle{letter-spacing:.5px}
@@ -34,7 +36,7 @@ h1,.hero h2,.panel h3,.purchase-dialog h2{text-shadow:2px 2px 0 #071007,4px 4px 
 </style>
 </head>
 <body><main id="shell">
-<header><div><h1>GREEN WARS</h1><div class="sub">RETRO COMMAND // 1989</div></div><div class="chip">DMG-01<br>SEA OPS</div></header>
+<header><div><img class="brand-logo" src="green-wars-logo.svg" alt="GREEN WARS retro pixel-art logo"><div class="sub">RETRO COMMAND // 1989</div></div><div class="chip">DMG-01<br>SEA OPS</div></header>
 <div id="screen"></div>
 <div class="foot"><span>PIXEL FLEET SYSTEMS</span><span>ARCADE • STRATEGY • COMMAND</span><span>V1.0</span></div>
 </main>
@@ -148,7 +150,7 @@ message('VEHICLE CHANGED: '+next.name+' — AMMO '+state.vehicleAmmo[state.activ
 
 function menu(){
 state.running=false;state.inBattle=false;
-screen.innerHTML='<section class="hero"><div class="shipart">~ ≋ ~ ≋ ~<br>▰▰ ▰▰ ▰▰<br>╱▰▰▰▰▰╲<br>~ ≋ ~ ≋ ~</div><h2>GREEN WARS</h2><div class="sub">RETRO COMMAND // 1989</div><p>Command your forces across land, sea, air and water.<br>Same original GREEN SEA graphics. New battles.</p>'+btn('START MISSION','select-area')+'</section><div class="panel"><h3>WAR CHEST</h3><div class="hud"><span>COINS: <b>'+state.coins+'</b> ◉</span><span>WIN MORE · LOSE LESS</span></div>'+btn('WEAPONS & EQUIPMENT','weapons',true)+'</div><div class="help">MOVE: ARROW KEYS / WASD · FIRE: SPACE OR FIRE BUTTON · Enemy vehicle collisions end the mission.</div>';
+screen.innerHTML='<section class="hero"><img class="hero-logo" src="green-wars-logo.svg" alt="GREEN WARS retro pixel-art logo"><div class="sub">RETRO COMMAND // 1989</div><p>Command your forces across land, sea, air and water.<br>Same original GREEN SEA graphics. New battles.</p>'+btn('START MISSION','select-area')+'</section><div class="panel"><h3>WAR CHEST</h3><div class="hud"><span>COINS: <b>'+state.coins+'</b> ◉</span><span>WIN MORE · LOSE LESS</span></div>'+btn('WEAPONS & EQUIPMENT','weapons',true)+'</div><div class="help">MOVE: ARROW KEYS / WASD · FIRE: SPACE OR FIRE BUTTON · Enemy vehicle collisions end the mission.</div>';
 }
 function areaMenu(){
 state.running=false;state.inBattle=false;
