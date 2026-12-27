@@ -17,6 +17,20 @@ h1{font-size:clamp(21px,5vw,38px);letter-spacing:3px;color:var(--pale);margin:0;
 .purchase-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,12,5,.82)}.purchase-dialog{width:min(100%,420px);border:4px solid var(--light);outline:3px solid var(--mid);background:#102512;box-shadow:0 0 0 6px #071007,0 14px 40px #000;padding:20px;text-align:center;color:var(--paper)}.purchase-dialog h2{margin:0 0 8px;color:var(--pale);font-size:clamp(20px,5vw,27px);letter-spacing:3px;text-shadow:2px 2px #071007}.purchase-dialog .purchase-name{border:2px solid var(--mid);background:#0f380f;padding:12px;margin:14px 0;font-weight:bold;letter-spacing:1px;overflow-wrap:anywhere}.purchase-dialog p{font-size:12px;line-height:1.7}.purchase-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.purchase-actions .btn{min-width:120px}.purchase-dialog .cost{color:var(--pale);font-size:15px;font-weight:bold}
 .help{font-size:11px;line-height:1.7;color:#b6cb7c;margin:12px 0}.panel{border:2px solid var(--mid);padding:12px;background:#102512;margin:10px 0}.panel h3{font-size:13px;letter-spacing:2px;color:var(--pale);margin:0 0 10px}.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:#d6e6a0;margin:8px 0}.boardwrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;justify-content:center}.grid{display:grid;grid-template-columns:repeat(8,minmax(25px,1fr));gap:3px;width:min(100%,360px);aspect-ratio:1}.cell{background:#355d37;border:1px solid #6b8b43;display:grid;place-items:center;min-width:0;aspect-ratio:1;font:700 clamp(11px,2.8vw,19px) monospace;color:#e0eda8;cursor:pointer;padding:0}.cell.water{background:#1e512e}.cell.hit{background:#8bac0f;color:#102510}.cell.miss{background:#102b1a;color:#6d8a42}.cell.ship{background:#91a943;color:#102510}.cell:disabled{cursor:default}.side{flex:1;min-width:180px;max-width:300px}.status{color:var(--pale);font-size:12px;line-height:1.7;min-height:42px}.canvasbox{border:3px solid var(--light);background:#0c2d18;width:100%;overflow:hidden}.canvasbox canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px}.dpad button{padding:4px}.foot{border-top:2px solid var(--mid);padding-top:10px;margin-top:16px;font-size:10px;line-height:1.6;color:#829e4b;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:500px){body{padding:6px}#shell{padding:10px;border-width:3px}#screen{min-height:0}.hero{padding:15px 8px}.chip{font-size:9px}.side{max-width:none;width:100%}.grid{width:min(100%,340px)}}
+/* Classic Game Boy visual upgrade: styling only, gameplay unchanged */
+html{background:#0f380f}
+body{background-color:#0f380f;background-image:linear-gradient(0deg,rgba(15,56,15,.14) 50%,transparent 50%),linear-gradient(90deg,rgba(139,172,15,.045) 50%,transparent 50%);background-size:4px 4px,8px 8px;image-rendering:pixelated}
+#shell{border:6px solid #306230;outline:3px solid #071007;background:#0f380f;box-shadow:0 0 0 7px #071007,8px 8px 0 #071007}
+header{border-bottom:4px solid #306230}
+h1,.hero h2,.panel h3,.purchase-dialog h2{text-shadow:2px 2px 0 #071007,4px 4px 0 #306230}
+.hero,.panel{border:3px solid #8bac0f;outline:2px solid #306230;border-radius:0;box-shadow:4px 4px 0 #071007}
+.btn{border:2px solid #d7e8a4;border-bottom:5px solid #306230;border-radius:0;box-shadow:3px 3px 0 #071007;text-transform:uppercase;image-rendering:pixelated}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #071007}
+.chip,.cell,.canvasbox{border-radius:0;box-shadow:3px 3px 0 #071007}
+.canvasbox{border:4px solid #8bac0f;background:#0f380f}
+.canvasbox canvas{image-rendering:pixelated;filter:contrast(1.08) saturate(.8)}
+.purchase-dialog{outline:3px solid #306230;box-shadow:0 0 0 6px #071007,6px 6px 0 #071007}
+#screen{image-rendering:pixelated}
 </style>
 </head>
 <body><main id="shell">
