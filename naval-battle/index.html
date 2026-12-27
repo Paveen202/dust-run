@@ -34,7 +34,7 @@ const weapons=[
 {name:'HELICOPTER WEAPONS',cost:45,kind:'heli'},
 {name:'DEFENSIVE SHIELDS',cost:60,kind:'shield'}
 ];
-let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TORPEDOES'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false};
+let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TORPEDOES'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,collisionAt:0,collisionX:0,collisionY:0};
 const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper:'#d7e8a4'};
 function btn(label,action,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+action+'">'+label+'</button>'}
 function saveCoins(){localStorage.setItem(COIN_KEY,String(state.coins))}
@@ -64,7 +64,7 @@ html+='</div><p class="help">Choose your weapons after choosing the battlefield.
 screen.innerHTML=html;
 }
 function begin(){
-state.inBattle=true;state.running=false;state.gameOver=false;state.won=false;state.paused=false;state.score=0;state.player={x:95,y:195,hp:100};state.shots=[];state.effects=[];state.spawnedPlanes=0;state.spawnedSubs=0;state.spawnedHelis=0;state.enemies=[];
+state.inBattle=true;state.running=false;state.gameOver=false;state.won=false;state.paused=false;state.score=0;state.player={x:95,y:195,hp:100};state.shots=[];state.effects=[];state.spawnedPlanes=0;state.spawnedSubs=0;state.spawnedHelis=0;state.enemies=[];state.collisionAt=0;state.collisionX=0;state.collisionY=0;
 let types=state.area==='LAND'?['tank','tank','tank','tank','tank']:state.area==='AIR'?['jet','jet','heli','jet','heli']:state.area==='SEA'?['ship','sub','ship','sub','ship']:['ship','sub','ship','sub','ship','jet'];
 types.forEach((type,i)=>state.enemies.push({type,x:440+(i%3)*80,y:45+(i*61)%300,baseY:45+(i*61)%300,hp:1,vx:-(.55+(i%3)*.18),phase:i*.9}));
 battleScreen();state.running=true;state.last=0;requestAnimationFrame(loop);
@@ -87,6 +87,13 @@ ctx.fillRect(-19,-6,38,12);ctx.fillRect(-5,-10,12,4);ctx.fillRect(0,-13,3,4);ctx
 ctx.fillRect(-20,-6,40,12);ctx.fillRect(-10,-11,20,5);ctx.fillRect(-5,-15,12,4);ctx.fillStyle='#0f380f';ctx.fillRect(-8,-4,5,3);ctx.fillRect(2,-4,5,3);
 }
 ctx.restore();
+}
+function drawExplosion(ctx,x,y,ts){
+// Non-graphic, classic handheld-style pixel blast.
+const age=ts-(state.collisionAt||ts);const frame=Math.floor(age/65);const rings=[4,9,14,11,7,3];const radius=rings[Math.min(frame,rings.length-1)]||3;
+ctx.save();ctx.fillStyle='#9bbc0f';ctx.fillRect(Math.round(x-radius),Math.round(y-2),radius*2,4);ctx.fillRect(Math.round(x-2),Math.round(y-radius),4,radius*2);
+ctx.fillStyle='#d7e8a4';ctx.fillRect(Math.round(x-radius*.65),Math.round(y-radius*.65),Math.max(3,radius),Math.max(3,radius));ctx.fillRect(Math.round(x+radius*.35),Math.round(y-radius*.35),3,3);ctx.fillRect(Math.round(x-radius*.45),Math.round(y+radius*.4),3,3);
+ctx.fillStyle='#306230';ctx.fillRect(Math.round(x-2),Math.round(y-2),4,4);ctx.restore();
 }
 function drawScene(ctx){
 ctx.fillStyle='#0f380f';ctx.fillRect(0,0,640,390);
@@ -134,8 +141,9 @@ e.x+=e.vx*dt;e.y=e.baseY+Math.sin(ts*.002+e.phase)*13;
 if(!e.ally&&e.x<20){e.x=635;e.baseY=25+Math.random()*330}
 if(e.ally&&e.x>655){e.x=700;e.hp=0}
 drawPixelVehicle(ctx,e.type,e.x,e.y,!e.ally);
-if(!e.ally&&Math.abs(e.x-p.x)<27&&Math.abs(e.y-p.y)<21){finish(false);return}
+if(!e.ally&&!state.collisionAt&&Math.abs(e.x-p.x)<27&&Math.abs(e.y-p.y)<21){state.collisionAt=ts;state.collisionX=(e.x+p.x)/2;state.collisionY=(e.y+p.y)/2;message('COLLISION! VEHICLE DESTROYED!')}
 });
+if(state.collisionAt){drawExplosion(ctx,state.collisionX,state.collisionY,ts);if(ts-state.collisionAt>520){finish(false);return}requestAnimationFrame(loop);return}
 if(state.gameOver)return;
 state.shots.forEach(s=>{
 s.x+=s.vx*dt;ctx.fillStyle='#d7e8a4';ctx.fillRect(s.x,s.y,9,4);
