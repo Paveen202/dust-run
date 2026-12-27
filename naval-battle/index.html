@@ -99,7 +99,7 @@ if(!state.running||state.paused||state.gameOver)return;
 let x=state.area==='SEA'||state.area==='WATER'?100:state.player.x+15;
 let y=state.area==='SEA'||state.area==='WATER'?44+Math.random()*45:state.player.y-20;
 if(type==='jet'){state.spawnedPlanes++;state.enemies.push({type:'jet',x:x+25,y,baseY:y,hp:1,vx:4,phase:Math.random()*4,ally:true});message('FIGHTER JET LIFTED OFF FROM THE CARRIER!')}
-if(type==='sub'){state.spawnedSubs++;state.enemies.push({type:'sub',x:x+20,y:340,baseY:340,hp:1,vx:3.2,phase:Math.random()*4,ally:true});message('SUBMARINE RELEASED FROM THE CARRIER!')}
+if(type==='sub'){state.spawnedSubs++;state.enemies.push({type:'sub',x:x+20,y:y+20,baseY:y+20,hp:1,vx:3.2,phase:Math.random()*4,ally:true});message('SUBMARINE RELEASED FROM THE CARRIER!')}
 if(type==='heli'){state.spawnedHelis++;state.enemies.push({type:'heli',x:x+20,y:y+35,baseY:y+35,hp:1,vx:3.6,phase:Math.random()*4,ally:true});message('HELICOPTER DEPLOYED!')}
 }
 function message(t){let el=document.getElementById('arcstatus');if(el)el.textContent=t}
@@ -122,7 +122,7 @@ drawPixelVehicle(ctx,state.area==='LAND'?'tank':state.area==='AIR'?'jet':state.a
 state.enemies.forEach(e=>{
 e.x+=e.vx*dt;e.y=e.baseY+Math.sin(ts*.002+e.phase)*13;
 if(!e.ally&&e.x<20){e.x=635;e.baseY=25+Math.random()*330}
-if(e.ally&&e.x>655){e.x=0;e.ally=false;e.vx=-1.1}
+if(e.ally&&e.x>655){e.x=700;e.hp=0}
 drawPixelVehicle(ctx,e.type,e.x,e.y,!e.ally);
 if(!e.ally&&Math.abs(e.x-p.x)<27&&Math.abs(e.y-p.y)<21){finish(false);return}
 });
@@ -132,7 +132,7 @@ s.x+=s.vx*dt;ctx.fillStyle='#d7e8a4';ctx.fillRect(s.x,s.y,9,4);
 state.enemies.forEach(e=>{if(!e.ally&&Math.abs(s.x-e.x)<22&&Math.abs(s.y-e.y)<17&&s.x<650){e.hp=0;s.x=700;state.score+=20}});
 });
 state.shots=state.shots.filter(s=>s.x<650);
-state.enemies=state.enemies.filter(e=>e.ally||e.hp>0);
+state.enemies=state.enemies.filter(e=>e.ally?e.x<=655:e.hp>0);
 if(state.enemies.every(e=>e.ally)||state.enemies.filter(e=>!e.ally).length===0){finish(true);return}
 const hp=document.getElementById('hp'),sc=document.getElementById('score'),co=document.getElementById('coins');if(hp)hp.textContent=Math.ceil(p.hp);if(sc)sc.textContent=state.score;if(co)co.textContent=state.coins;
 requestAnimationFrame(loop);
