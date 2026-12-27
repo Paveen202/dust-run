@@ -28,13 +28,19 @@ const screen=document.getElementById('screen');
 const COIN_KEY='greenWarsCoins';
 const weapons=[
 {name:'NAVAL CANNONS',cost:0,kind:'shot'},
-{name:'TORPEDOES',cost:0,kind:'torpedo'},
+{name:'TORPEDOES',cost:30,kind:'torpedo'},
+{name:'DEPTH CHARGES',cost:25,kind:'charge'},
+{name:'NAVAL MISSILES',cost:45,kind:'missile'},
 {name:'AIR WEAPONS',cost:0,kind:'air'},
+{name:'AIR-TO-AIR MISSILES',cost:35,kind:'missile'},
+{name:'PRECISION ROCKETS',cost:45,kind:'rocket'},
 {name:'TANK WEAPONS',cost:0,kind:'tank'},
-{name:'HELICOPTER WEAPONS',cost:45,kind:'heli'},
+{name:'HEAVY TANK SHELLS',cost:30,kind:'shell'},
+{name:'TANK ROCKETS',cost:40,kind:'rocket'},
+{name:'HELICOPTER WEAPONS',cost:40,kind:'heli'},
 {name:'DEFENSIVE SHIELDS',cost:60,kind:'shield'}
 ];
-let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TORPEDOES','TANK WEAPONS','AIR WEAPONS'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,collisionAt:0,collisionX:0,collisionY:0};
+let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TANK WEAPONS','AIR WEAPONS'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,collisionAt:0,collisionX:0,collisionY:0};
 const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper:'#d7e8a4'};
 function btn(label,action,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+action+'">'+label+'</button>'}
 function saveCoins(){localStorage.setItem(COIN_KEY,String(state.coins))}
@@ -47,7 +53,7 @@ state.running=false;state.inBattle=false;
 screen.innerHTML='<div class="panel"><h3>SELECT YOUR BATTLEFIELD</h3><div class="buttons">'+btn('LAND — TANKS','area-LAND')+btn('SEA — SHIPS & SUBS','area-SEA')+btn('AIR — JETS & HELICOPTERS','area-AIR')+btn('WATER — NAVAL BATTLE','area-WATER')+'</div><p class="help">Choose a domain. Your starting vehicles and enemy fleet will match it.</p>'+btn('BACK','menu',true)+'</div>';
 }
 function weaponsForArea(){
-const map={LAND:['TANK WEAPONS','DEFENSIVE SHIELDS'],SEA:['NAVAL CANNONS','TORPEDOES','DEFENSIVE SHIELDS'],WATER:['NAVAL CANNONS','TORPEDOES','DEFENSIVE SHIELDS'],AIR:['AIR WEAPONS','HELICOPTER WEAPONS','DEFENSIVE SHIELDS']};
+const map={LAND:['TANK WEAPONS','HEAVY TANK SHELLS','TANK ROCKETS','DEFENSIVE SHIELDS'],SEA:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','DEFENSIVE SHIELDS'],WATER:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','DEFENSIVE SHIELDS'],AIR:['AIR WEAPONS','AIR-TO-AIR MISSILES','PRECISION ROCKETS','HELICOPTER WEAPONS','DEFENSIVE SHIELDS']};
 return weapons.filter(w=>(map[state.area]||map.SEA).includes(w.name));
 }
 function setDefaultWeapon(){
