@@ -39,22 +39,22 @@ const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper
 function btn(label,action,secondary){return '<button class="btn '+(secondary?'secondary':'')+'" data-action="'+action+'">'+label+'</button>'}
 function saveCoins(){localStorage.setItem(COIN_KEY,String(state.coins))}
 function menu(){
-state.running=false;
+state.running=false;state.inBattle=false;
 screen.innerHTML='<section class="hero"><div class="shipart">~ ≋ ~ ≋ ~<br>▰▰ ▰▰ ▰▰<br>╱▰▰▰▰▰╲<br>~ ≋ ~ ≋ ~</div><h2>GREEN WARS</h2><div class="sub">RETRO COMMAND // 1989</div><p>Command your forces across land, sea, air and water.<br>Same original GREEN SEA graphics. New battles.</p>'+btn('START MISSION','select-area')+'</section><div class="panel"><h3>WAR CHEST</h3><div class="hud"><span>COINS: <b>'+state.coins+'</b> ◉</span><span>WIN MORE · LOSE LESS</span></div>'+btn('WEAPONS & EQUIPMENT','weapons',true)+'</div><div class="help">MOVE: ARROW KEYS / WASD · FIRE: SPACE OR FIRE BUTTON · Enemy vehicle collisions end the mission.</div>';
 }
 function areaMenu(){
-state.running=false;
+state.running=false;state.inBattle=false;
 screen.innerHTML='<div class="panel"><h3>SELECT YOUR BATTLEFIELD</h3><div class="buttons">'+btn('LAND — TANKS','area-LAND')+btn('SEA — SHIPS & SUBS','area-SEA')+btn('AIR — JETS & HELICOPTERS','area-AIR')+btn('WATER — NAVAL BATTLE','area-WATER')+'</div><p class="help">Choose a domain. Your starting vehicles and enemy fleet will match it.</p>'+btn('BACK','menu',true)+'</div>';
 }
 function weaponsMenu(inBattle){
-state.running=false;
+if(!inBattle)state.running=false;
 let html='<div class="panel"><h3>'+ (inBattle?'CHANGE EQUIPMENT':'WEAPONS & EQUIPMENT')+'</h3><div class="hud"><span>COINS: '+state.coins+' ◉</span><span>FREE + COIN UNLOCKS</span></div><div class="buttons">';
 weapons.forEach(w=>{let owned=state.unlocked.includes(w.name),selected=state.weapon===w.name;html+=btn((selected?'✓ ':'')+w.name+' — '+(owned?'UNLOCKED':w.cost+' COINS'),owned?'weapon-'+w.name.replace(/ /g,'_'):'buy-'+w.name.replace(/ /g,'_'),!selected)});
 html+='</div><p class="help">Select equipment before battle and use CHANGE WEAPON during a battle. Some equipment is free; other options cost coins.</p>'+btn(inBattle?'RETURN TO BATTLE':'BACK','back-weapons',true)+'</div>';
 screen.innerHTML=html;
 }
 function begin(){
-state.running=false;state.gameOver=false;state.won=false;state.paused=false;state.score=0;state.player={x:95,y:195,hp:100};state.shots=[];state.effects=[];state.spawnedPlanes=0;state.spawnedSubs=0;state.spawnedHelis=0;state.enemies=[];
+state.inBattle=true;state.running=false;state.gameOver=false;state.won=false;state.paused=false;state.score=0;state.player={x:95,y:195,hp:100};state.shots=[];state.effects=[];state.spawnedPlanes=0;state.spawnedSubs=0;state.spawnedHelis=0;state.enemies=[];
 let types=state.area==='LAND'?['tank','tank','tank','tank','tank']:state.area==='AIR'?['jet','jet','heli','jet','heli']:state.area==='SEA'?['ship','sub','ship','sub','ship']:['ship','sub','ship','sub','ship','jet'];
 types.forEach((type,i)=>state.enemies.push({type,x:440+(i%3)*80,y:45+(i*61)%300,baseY:45+(i*61)%300,hp:1,vx:-(.55+(i%3)*.18),phase:i*.9}));
 battleScreen();state.running=true;state.last=0;requestAnimationFrame(loop);
@@ -104,7 +104,7 @@ if(type==='heli'){state.spawnedHelis++;state.enemies.push({type:'heli',x:x+20,y:
 }
 function message(t){let el=document.getElementById('arcstatus');if(el)el.textContent=t}
 function finish(win){
-if(state.gameOver)return;state.running=false;state.gameOver=true;state.won=win;
+if(state.gameOver)return;state.inBattle=false;state.running=false;state.gameOver=true;state.won=win;
 let reward=win?100+Math.min(100,state.score):Math.max(5,Math.floor(state.score*.15)+10);
 state.coins+=reward;saveCoins();
 screen.innerHTML='<section class="hero"><div class="shipart">'+(win?'▰ ▰ ▰<br>VICTORY<br>▰ ▰ ▰':'~ ≋ ~<br>MISSION LOST<br>~ ≋ ~')+'</div><h2>'+(win?'BATTLE WON!':'BATTLE LOST')+'</h2><p>'+(win?'Enemy forces cleared. Excellent command!':'Your vehicle was destroyed. Regroup and try again.')+'<br>'+(win?'VICTORY REWARD: +':'DEFEAT REWARD: +')+reward+' COINS</p><div class="hud"><span>TOTAL COINS: '+state.coins+' ◉</span><span>SCORE: '+state.score+'</span></div>'+btn('REMATCH','rematch')+btn('SELECT BATTLEFIELD','select-area',true)+btn('MAIN MENU','menu',true)+'</section>';
@@ -141,8 +141,8 @@ screen.addEventListener('click',function(e){
 let a=e.target.closest('[data-action]');if(a){const act=a.dataset.action;
 if(act==='menu')menu();else if(act==='select-area')areaMenu();else if(act.startsWith('area-')){state.area=act.slice(5);weaponsMenu(false)}
 else if(act==='weapons')weaponsMenu(false);else if(act==='back-weapons'){if(state.running){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else areaMenu()}
-else if(act.startsWith('weapon-')){state.weapon=act.slice(7).replace(/_/g,' ');message('EQUIPPED: '+state.weapon);weaponsMenu(false)}
-else if(act.startsWith('buy-')){let name=act.slice(4).replace(/_/g,' '),w=weapons.find(v=>v.name===name);if(w&&state.coins>=w.cost){state.coins-=w.cost;state.unlocked.push(name);state.weapon=name;saveCoins();weaponsMenu(false)}else{message('NOT ENOUGH COINS TO UNLOCK '+name);}}
+else if(act.startsWith('weapon-')){state.weapon=act.slice(7).replace(/_/g,' ');if(state.inBattle){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else weaponsMenu(false)}
+else if(act.startsWith('buy-')){let name=act.slice(4).replace(/_/g,' '),w=weapons.find(v=>v.name===name);if(w&&state.coins>=w.cost){state.coins-=w.cost;state.unlocked.push(name);state.weapon=name;saveCoins();if(state.inBattle){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else weaponsMenu(false)}else{message('NOT ENOUGH COINS TO UNLOCK '+name);}}
 else if(act==='back-weapons')areaMenu();else if(act==='start')begin();else if(act==='rematch')begin();else if(act==='fire')fire();else if(act==='planes')deploy('jet');else if(act==='subs')deploy('sub');else if(act==='helis')deploy('heli');else if(act==='battle-weapons'){state.paused=true;weaponsMenu(true)}else if(act==='pause'){state.paused=!state.paused;a.textContent=state.paused?'RESUME':'PAUSE';}
 }
 let kb=e.target.closest('[data-key]');if(kb){state.keys[kb.dataset.key]=true;setTimeout(()=>state.keys[kb.dataset.key]=false,160)}
