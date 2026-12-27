@@ -54,7 +54,55 @@ const weapons=[
 {name:'BURST CANNON',cost:45,kind:'rapid'},
 {name:'SIEGE SHELLS',cost:55,kind:'shell'},
 {name:'SMOKE SCREEN',cost:20,kind:'smoke'},
-{name:'DEFENSIVE SHIELDS',cost:60,kind:'shield'}
+{name:'DEFENSIVE SHIELDS',cost:60,kind:'shield'},
+ {name:"WAVE BREAKER",cost:35,kind:"torpedo"},
+ {name:"TIDAL BURST",cost:40,kind:"charge"},
+ {name:"HARBOR GUARD",cost:45,kind:"shield"},
+ {name:"SONAR PULSE",cost:30,kind:"sonar"},
+ {name:"DEEP CURRENT",cost:40,kind:"shell"},
+ {name:"OCEAN SPARK",cost:35,kind:"rapid"},
+ {name:"STORM LANCE",cost:50,kind:"missile"},
+ {name:"REEF RUNNER",cost:30,kind:"shot"},
+ {name:"ABYSS CHARGE",cost:45,kind:"charge"},
+ {name:"CARRIER COVER",cost:55,kind:"air"},
+ {name:"MOONLIT SALVO",cost:45,kind:"shell"},
+ {name:"NEPTUNE'S CALL",cost:60,kind:"missile"},
+ {name:"RIVER RIPPLE",cost:30,kind:"shot"},
+ {name:"DELTA BURST",cost:35,kind:"rapid"},
+ {name:"MARSH GUARD",cost:40,kind:"shield"},
+ {name:"FLOODGATE PULSE",cost:35,kind:"sonar"},
+ {name:"CURRENT CHASER",cost:45,kind:"torpedo"},
+ {name:"BANK DEFENDER",cost:35,kind:"shell"},
+ {name:"MIST VEIL",cost:25,kind:"smoke"},
+ {name:"REED RUNNER",cost:30,kind:"shot"},
+ {name:"RAPID RAPIDS",cost:40,kind:"rapid"},
+ {name:"WATERLINE WARD",cost:50,kind:"shield"},
+ {name:"ESTUARY FLASH",cost:45,kind:"missile"},
+ {name:"TIDEMARK SURGE",cost:55,kind:"charge"},
+ {name:"DUST BURST",cost:30,kind:"rapid"},
+ {name:"BOULDER BREAKER",cost:40,kind:"shell"},
+ {name:"IRON WALL",cost:45,kind:"shield"},
+ {name:"TRACK THUNDER",cost:35,kind:"shot"},
+ {name:"RIDGELINE ROCKET",cost:45,kind:"rocket"},
+ {name:"SMOKE VEIL",cost:25,kind:"smoke"},
+ {name:"TERRAIN PULSE",cost:35,kind:"ap"},
+ {name:"FORTRESS SALVO",cost:50,kind:"shell"},
+ {name:"DUNE DASH",cost:30,kind:"rapid"},
+ {name:"RANGER FLARE",cost:25,kind:"flare"},
+ {name:"STONEFALL",cost:45,kind:"charge"},
+ {name:"BASTION BLAST",cost:55,kind:"missile"},
+ {name:"SKY SPARK",cost:30,kind:"rapid"},
+ {name:"CLOUD PIERCER",cost:45,kind:"missile"},
+ {name:"WING SHIELD",cost:45,kind:"shield"},
+ {name:"JETSTREAM BURST",cost:35,kind:"shot"},
+ {name:"THUNDER DIVE",cost:45,kind:"bomb"},
+ {name:"CIRRUS ROCKET",cost:40,kind:"rocket"},
+ {name:"ECHO FLARE",cost:25,kind:"flare"},
+ {name:"HORIZON SALVO",cost:50,kind:"shell"},
+ {name:"STORMWING",cost:45,kind:"heli"},
+ {name:"AURORA PULSE",cost:35,kind:"flak"},
+ {name:"STRATOSPHERE LANCE",cost:55,kind:"missile"},
+ {name:"SKYWARD GUARD",cost:50,kind:"shield"}
 ];
 let state={area:'SEA',weapon:'NAVAL CANNONS',unlocked:['NAVAL CANNONS','TANK WEAPONS','AIR WEAPONS'],coins:Number(localStorage.getItem(COIN_KEY)||0),running:false,keys:{},player:{x:100,y:195,hp:100},enemies:[],shots:[],effects:[],score:0,wave:1,last:0,spawnedPlanes:0,spawnedSubs:0,spawnedHelis:0,paused:false,gameOver:false,won:false,collisionAt:0,collisionX:0,collisionY:0};
 const palette={dark:'#0f380f',mid:'#306230',light:'#8bac0f',pale:'#9bbc0f',paper:'#d7e8a4'};
@@ -69,7 +117,12 @@ state.running=false;state.inBattle=false;
 screen.innerHTML='<div class="panel"><h3>SELECT YOUR BATTLEFIELD</h3><div class="buttons">'+btn('LAND — TANKS','area-LAND')+btn('SEA — SHIPS & SUBS','area-SEA')+btn('AIR — JETS & HELICOPTERS','area-AIR')+btn('WATER — NAVAL BATTLE','area-WATER')+'</div><p class="help">Choose a domain. Your starting vehicles and enemy fleet will match it.</p>'+btn('BACK','menu',true)+'</div>';
 }
 function weaponsForArea(){
-const map={LAND:['TANK WEAPONS','HEAVY TANK SHELLS','TANK ROCKETS','ARMOR-PIERCING ROUNDS','LAND MINES','GUIDED ANTI-TANK MISSILES','BURST CANNON','SIEGE SHELLS','SMOKE SCREEN','DEFENSIVE SHIELDS'],SEA:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','HOMING TORPEDOES','SEA MINES','RAPID-FIRE GUNS','LONG-RANGE SHELLS','SONAR DISRUPTOR','DEFENSIVE SHIELDS'],WATER:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','HOMING TORPEDOES','SEA MINES','RAPID-FIRE GUNS','LONG-RANGE SHELLS','SONAR DISRUPTOR','DEFENSIVE SHIELDS'],AIR:['AIR WEAPONS','AIR-TO-AIR MISSILES','PRECISION ROCKETS','HELICOPTER WEAPONS','FLAK BURST','GUIDED MISSILES','RAPID-FIRE CANNON','DIVE BOMBS','COUNTERMEASURE FLARES','DEFENSIVE SHIELDS']};
+const map={
+LAND:['TANK WEAPONS','HEAVY TANK SHELLS','TANK ROCKETS','ARMOR-PIERCING ROUNDS','LAND MINES','GUIDED ANTI-TANK MISSILES','BURST CANNON','SIEGE SHELLS','SMOKE SCREEN','DEFENSIVE SHIELDS',"DUST BURST","BOULDER BREAKER","IRON WALL","TRACK THUNDER","RIDGELINE ROCKET","SMOKE VEIL","TERRAIN PULSE","FORTRESS SALVO","DUNE DASH","RANGER FLARE","STONEFALL","BASTION BLAST"],
+SEA:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','HOMING TORPEDOES','SEA MINES','RAPID-FIRE GUNS','LONG-RANGE SHELLS','SONAR DISRUPTOR','DEFENSIVE SHIELDS',"WAVE BREAKER","TIDAL BURST","HARBOR GUARD","SONAR PULSE","DEEP CURRENT","OCEAN SPARK","STORM LANCE","REEF RUNNER","ABYSS CHARGE","CARRIER COVER","MOONLIT SALVO","NEPTUNE'S CALL"],
+WATER:['NAVAL CANNONS','TORPEDOES','DEPTH CHARGES','NAVAL MISSILES','HOMING TORPEDOES','SEA MINES','RAPID-FIRE GUNS','LONG-RANGE SHELLS','SONAR DISRUPTOR','DEFENSIVE SHIELDS',"RIVER RIPPLE","DELTA BURST","MARSH GUARD","FLOODGATE PULSE","CURRENT CHASER","BANK DEFENDER","MIST VEIL","REED RUNNER","RAPID RAPIDS","WATERLINE WARD","ESTUARY FLASH","TIDEMARK SURGE"],
+AIR:['AIR WEAPONS','AIR-TO-AIR MISSILES','PRECISION ROCKETS','HELICOPTER WEAPONS','FLAK BURST','GUIDED MISSILES','RAPID-FIRE CANNON','DIVE BOMBS','COUNTERMEASURE FLARES','DEFENSIVE SHIELDS',"SKY SPARK","CLOUD PIERCER","WING SHIELD","JETSTREAM BURST","THUNDER DIVE","CIRRUS ROCKET","ECHO FLARE","HORIZON SALVO","STORMWING","AURORA PULSE","STRATOSPHERE LANCE","SKYWARD GUARD"]
+};
 return weapons.filter(w=>(map[state.area]||map.SEA).includes(w.name));
 }
 function setDefaultWeapon(){
@@ -211,7 +264,7 @@ let a=e.target.closest('[data-action]');if(a){const act=a.dataset.action;
 if(act==='menu')menu();else if(act==='select-area')areaMenu();else if(act.startsWith('area-')){state.area=act.slice(5);setDefaultWeapon();weaponsMenu(false)}
 else if(act==='weapons')weaponsMenu(false);else if(act==='back-weapons'){if(state.running){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else areaMenu()}
 else if(act.startsWith('weapon-')){state.weapon=act.slice(7).replace(/_/g,' ');if(state.inBattle){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else weaponsMenu(false)}
-else if(act.startsWith('buy-')){let name=act.slice(4).replace(/_/g,' '),w=weapons.find(v=>v.name===name);if(w&&state.coins>=w.cost){state.coins-=w.cost;state.unlocked.push(name);state.weapon=name;saveCoins();if(state.inBattle){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else weaponsMenu(false)}else{message('NOT ENOUGH COINS TO UNLOCK '+name);}}
+else if(act.startsWith('buy-')){let name=act.slice(4).replace(/_/g,' '),w=weapons.find(v=>v.name===name);if(w&&state.coins>=w.cost){if(!window.confirm('Buy '+name+' for '+w.cost+' coins?'))return;state.coins-=w.cost;state.unlocked.push(name);state.weapon=name;saveCoins();if(state.inBattle){state.paused=false;state.running=true;battleScreen();state.last=performance.now();requestAnimationFrame(loop)}else weaponsMenu(false)}else{message('NOT ENOUGH COINS TO UNLOCK '+name);}}
 else if(act==='back-weapons')areaMenu();else if(act==='start')begin();else if(act==='rematch')begin();else if(act==='fire')fire();else if(act==='planes')deploy('jet');else if(act==='subs')deploy('sub');else if(act==='helis')deploy('heli');else if(act==='battle-weapons'){state.paused=true;weaponsMenu(true)}else if(act==='pause'){state.paused=!state.paused;a.textContent=state.paused?'RESUME':'PAUSE';}
 }
 let kb=e.target.closest('[data-key]');if(kb){state.keys[kb.dataset.key]=true;setTimeout(()=>state.keys[kb.dataset.key]=false,160)}
